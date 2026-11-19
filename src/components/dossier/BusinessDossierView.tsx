@@ -1,992 +1,1007 @@
 import React, { useState } from 'react';
-import { 
-  BookOpen, 
-  Target, 
-  AlertTriangle, 
-  HelpCircle, 
-  GitMerge, 
-  Clock, 
-  Users, 
-  Compass, 
-  MapPin, 
-  CheckCircle2, 
-  ArrowRight, 
-  ChevronLeft, 
-  Sparkles, 
-  Layers, 
-  DollarSign, 
-  ShieldCheck, 
-  Calendar,
-  Smile,
-  Frown,
-  Meh,
-  Search,
-  PhoneCall,
-  Check,
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import {
+  AlertTriangle,
+  HelpCircle,
+  GitMerge,
+  Clock,
+  Users,
+  MapPin,
+  Compass,
+  ArrowLeft,
+  ChevronRight,
+  ChevronLeft,
   ChevronDown,
   ChevronUp,
-  Camera,
-  Car
+  Search,
+  DollarSign,
+  Images,
+  Sparkles,
+  CalendarClock,
+  Home,
+  CheckCircle2,
+  Quote,
+  Flag,
+  Layers
 } from 'lucide-react';
+import {
+  DOSSIER_SECTIONS,
+  FRICTIONS_DATA,
+  EIGHT_QUESTIONS_DATA,
+  INTERVIEWS_DATA,
+  ROADMAP_ITEMS,
+  DossierSectionMeta
+} from './dossierData';
+import { IdeaClassificationFlow } from './IdeaClassificationFlow';
+import { TimeCostComparisonChart } from './TimeCostComparisonChart';
+import { CustomerJourneyRoad } from './CustomerJourneyRoad';
+
+type SectionId = DossierSectionMeta['id'];
+
+const SECTION_ICONS: Record<SectionId, React.ComponentType<{ className?: string }>> = {
+  frictions: AlertTriangle,
+  questions: HelpCircle,
+  classification: GitMerge,
+  'time-cost': Clock,
+  validation: Users,
+  journey: MapPin,
+  roadmap: Compass
+};
+
+const FRICTION_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  'scattered-info': Search,
+  'price-opacity': DollarSign,
+  'portfolio-mess': Images,
+  'face-simulator': Sparkles,
+  'booking-friction': CalendarClock,
+  'home-access': Home
+};
+
+const toPersianDigits = (val: number | string) =>
+  String(val).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
 
 export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoToMVP }) => {
-  const [activeSection, setActiveSection] = useState<string>('landing');
+  const [activeSection, setActiveSection] = useState<SectionId>('frictions');
+  const [selectedFrictionId, setSelectedFrictionId] = useState<string>(FRICTIONS_DATA[0].id);
 
-  // Accordion state for Eight Questions (Default all expanded or first few)
-  const [expandedQuestions, setExpandedQuestions] = useState<Record<number, boolean>>({
-    1: true,
-    2: true,
-    3: true,
-    4: false,
-    5: false,
-    6: false,
-    7: false,
-    8: false
-  });
+  // Section 2 (8 Questions): Desktop master-detail + viewed tracker, Mobile accordion
+  const [activeQuestionNum, setActiveQuestionNum] = useState<number>(1);
+  const [viewedQuestions, setViewedQuestions] = useState<number[]>([1]);
+  const [mobileOpenQuestion, setMobileOpenQuestion] = useState<number | null>(1);
 
-  const toggleQuestion = (qNum: number) => {
-    setExpandedQuestions(prev => ({ ...prev, [qNum]: !prev[qNum] }));
+  // Section 5 (Field Interviews): Role filter + active spotlight + expandable extra note
+  const [interviewFilter, setInterviewFilter] = useState<'all' | 'customer' | 'barber'>('all');
+  const [selectedInterviewId, setSelectedInterviewId] = useState<string>(INTERVIEWS_DATA[0].id);
+  const [expandedInterviewNote, setExpandedInterviewNote] = useState<boolean>(true);
+
+  // Section 7 (Roadmap): Timeline selection
+  const [selectedMilestoneId, setSelectedMilestoneId] = useState<string>(ROADMAP_ITEMS[0].id);
+
+  const shouldReduceMotion = useReducedMotion();
+
+  const activeIndex = DOSSIER_SECTIONS.findIndex((s) => s.id === activeSection);
+  const currentMeta = DOSSIER_SECTIONS[activeIndex] || DOSSIER_SECTIONS[0];
+
+  const handleSelectSection = (id: SectionId) => {
+    setActiveSection(id);
   };
 
-  // Interactive Customer Journey state
-  const [activeJourneyStep, setActiveJourneyStep] = useState<number>(1);
-
-  const sections = [
-    { id: 'landing', title: '۱. صفحه فرود و معرفی کسب‌وکار', icon: Target },
-    { id: 'frictions', title: '۲. تبیین اصطکاک‌ها و مسئله', icon: AlertTriangle },
-    { id: 'questions', title: '۳. ارزیابی با هشت پرسش (ایده بالغ)', icon: HelpCircle },
-    { id: 'classification', title: '۴. طبقه‌بندی ایده و مرزبندی فرایندها', icon: GitMerge },
-    { id: 'time-cost', title: '۵. مدل بصری اتلاف زمان و هزینه', icon: Clock },
-    { id: 'validation', title: '۶. گزارش مصاحبه‌ها و اعتبارسنجی', icon: Users },
-    { id: 'journey', title: '۷. نقشه سفر مشتری (مسیر تعاملی)', icon: Compass },
-    { id: 'roadmap', title: '۸. نقشه راه و چشم‌انداز توسعه', icon: Layers }
-  ];
-
-  const journeyStepsData = [
-    {
-      num: 1,
-      title: 'مرحله اول: احساس نیاز و جستجو',
-      sub: 'The Search & Awareness',
-      emotion: 'سردرگمی و اتلاف وقت',
-      emotionType: 'negative',
-      traditional: 'مشتری نیاز به دریافت خدمات آرایشی را احساس می‌کند. در اینستاگرام و کانال‌های متفرقه جستجو می‌کند؛ با عکس‌های فیلترشده و بدون آدرس دقیق مواجه می‌شود و وقت زیادی برای یافتن آرایشگاه مناسب هدر می‌دهد.',
-      friction: 'پراکندگی اطلاعات، نبود فیلتر منطقه‌ای و محله‌ای، اتلاف حداقل ۳۰ تا ۶۰ دقیقه در شبکه‌های اجتماعی.',
-      solution: 'زیبانو با دسته‌بندی تفکیک‌شده زنانه و مردانه، فیلتر شهر و نقشه زنده، نزدیک‌ترین گزینه‌ها را در کمتر از ۱ دقیقه نمایش می‌دهد.'
-    },
-    {
-      num: 2,
-      title: 'مرحله دوم: بررسی و سنجش مدل متناسب با چهره',
-      sub: 'The Evaluation & Model Choice',
-      emotion: 'تردید و ریسک پشیمانی',
-      emotionType: 'warning',
-      traditional: 'مشتری نمونه‌کارها را در صفحات مختلف می‌بیند، اما نمی‌داند مدل مورد نظر روی فرم صورت، رنگ پوست و چهره او چگونه خواهد شد. همیشه این نگرانی وجود دارد که نتیجه نهایی با تصویر ذهنی فرق کند.',
-      friction: 'عدم تطابق ژورنال با چهره واقعی، نبود ابزار پیش‌نمایش و ترس شدید از خراب شدن استایل.',
-      solution: 'ماژول «شبیه‌ساز زیبایی زیبانو» به کاربر اجازه می‌دهد با بارگذاری تصویر چهره، پیش‌نمایش تطبیقی مدل‌ها را قبل از هر اقدامی مشاهده کند.'
-    },
-    {
-      num: 3,
-      title: 'مرحله سوم: استعلام قیمت و هماهنگی نوبت',
-      sub: 'The Inquiry & Pricing',
-      emotion: 'عدم شفافیت و استرس هزینه',
-      emotionType: 'negative',
-      traditional: 'مشتری ناچار است تماس تلفنی بگیرد یا در دایرکت منتظر پاسخ بماند. معمولاً قیمت دقیق اعلام نمی‌شود یا با عبارات «بستگی به حجم کار دارد» مشتری را در بلاتکلیفی مالی قرار می‌دهند.',
-      friction: 'پاسخ ندادن سالن در ساعات غیرکاری، تعرفه‌های نامشخص و عدم شفافیت هزینه ایاب‌وذهاب.',
-      solution: 'تعرفه شفاف و مصوب تک‌تک خدمات به همراه هزینه رفت‌وآمد خدمات در محل، بدون نیاز به تماس تلفنی و به صورت ۲۴ ساعته.'
-    },
-    {
-      num: 4,
-      title: 'مرحله چهارم: تصمیم‌گیری و انتخاب نوع دریافت خدمت',
-      sub: 'The Decision & Channel Choice',
-      emotion: 'محدودیت تردد و برنامه‌ریزی',
-      emotionType: 'warning',
-      traditional: 'مشتری باید تصمیم بگیرد مرخصی بگیرد، در ترافیک شهری تردد کند یا نوبت را به تأخیر بیندازد. سالمندان، بیماران، مادران دارای کودک خردسال و افراد پرمشغله در این مرحله به بن‌بست می‌رسند.',
-      friction: 'نبود گزینه خدمات در منزل، اتلاف وقت در رفت‌وآمد شهری و دشواری هماهنگی زمان خالی.',
-      solution: 'امکان رزرو آنلاین در سالن یا ثبت درخواست خدمات در محل با ثبت آدرس و جزئیات دقیق، با محاسبه مسافت و زمان تقریبی سفر.'
-    },
-    {
-      num: 5,
-      title: 'مرحله پنجم: حضور، دریافت خدمت و پرداخت',
-      sub: 'The Service Delivery',
-      emotion: 'در انتظار کیفیت مطلوب',
-      emotionType: 'neutral',
-      traditional: 'مشتری به سالن مراجعه می‌کند (یا آرایشگر بدون قرارداد مشخص به منزل می‌آید). در سالن‌های سنتی معمولاً با وجود نوبت قبلی، معطلی ۳۰ تا ۴۵ دقیقه‌ای در اتاق انتظار رخ می‌دهد.',
-      friction: 'تداخل سانس‌ها در دفاتر نوبت‌دهی کاغذی و عدم پایبندی به ساعت مقرر.',
-      solution: 'سانس‌های رزروشده سیستمی با تقویم هوشمند آرایشگر و بلوکه‌شدن زمان، به همراه سیستم یادآوری درون‌برنامه‌ای نوبت.'
-    },
-    {
-      num: 6,
-      title: 'مرحله ششم: ارزیابی، بازخورد و تکرار چرخه نوبت',
-      sub: 'Evaluation & Retention',
-      emotion: 'رضایت پایدار یا فراموشی نوبت',
-      emotionType: 'positive',
-      traditional: 'پس از اتمام خدمت، هیچ سیستمی برای یادآوری دوره اصلاح بعدی (مثلاً ۱۵ روز برای پیرایش موی آقایان یا ۴۵ روز برای رنگ ریشه بانوان) وجود ندارد و کاربر بعداً دوباره دچار سردرگمی می‌شود.',
-      friction: 'فراموشی زمان تمدید خدمت، گم شدن شماره آرایشگر و ثبت نشدن سوابق خدمات دریافتی.',
-      solution: 'ثبت تاریخچه کامل در «نوبت‌های من»، امکان رهگیری وضعیت، ثبت بازخورد و پیشنهاد هوشمند رزرو مجدد متناسب با دوره مصرف خدمت.'
+  const handlePrevSection = () => {
+    if (activeIndex > 0) {
+      setActiveSection(DOSSIER_SECTIONS[activeIndex - 1].id);
     }
-  ];
+  };
+
+  const handleNextSection = () => {
+    if (activeIndex < DOSSIER_SECTIONS.length - 1) {
+      setActiveSection(DOSSIER_SECTIONS[activeIndex + 1].id);
+    }
+  };
+
+  const handleSelectQuestion = (num: number) => {
+    setActiveQuestionNum(num);
+    setViewedQuestions((prev) => (prev.includes(num) ? prev : [...prev, num]));
+  };
+
+  const handleToggleMobileQuestion = (num: number) => {
+    setMobileOpenQuestion((prev) => (prev === num ? null : num));
+    setViewedQuestions((prev) => (prev.includes(num) ? prev : [...prev, num]));
+  };
+
+  const activeQuestion =
+    EIGHT_QUESTIONS_DATA.find((q) => q.num === activeQuestionNum) ||
+    EIGHT_QUESTIONS_DATA[0];
+
+  const activeFriction =
+    FRICTIONS_DATA.find((f) => f.id === selectedFrictionId) || FRICTIONS_DATA[0];
+
+  const filteredInterviews = INTERVIEWS_DATA.filter((item) =>
+    interviewFilter === 'all' ? true : item.role === interviewFilter
+  );
+
+  const activeInterviewIndex = Math.max(
+    0,
+    filteredInterviews.findIndex((i) => i.id === selectedInterviewId)
+  );
+  const activeInterview =
+    filteredInterviews[activeInterviewIndex] || filteredInterviews[0];
+
+  const handleFilterInterviews = (role: 'all' | 'customer' | 'barber') => {
+    setInterviewFilter(role);
+    const nextList = INTERVIEWS_DATA.filter((item) =>
+      role === 'all' ? true : item.role === role
+    );
+    if (nextList.length > 0 && !nextList.some((i) => i.id === selectedInterviewId)) {
+      setSelectedInterviewId(nextList[0].id);
+    }
+  };
+
+  const handlePrevInterview = () => {
+    if (activeInterviewIndex > 0) {
+      setSelectedInterviewId(filteredInterviews[activeInterviewIndex - 1].id);
+    }
+  };
+
+  const handleNextInterview = () => {
+    if (activeInterviewIndex < filteredInterviews.length - 1) {
+      setSelectedInterviewId(filteredInterviews[activeInterviewIndex + 1].id);
+    }
+  };
+
+  const activeMilestone =
+    ROADMAP_ITEMS.find((m) => m.id === selectedMilestoneId) || ROADMAP_ITEMS[0];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      {/* Top Professional Dossier Header */}
-      <div className="bg-gradient-to-l from-[#2a0e44] via-[#3b185f] to-[#1a082c] text-white rounded-3xl p-6 sm:p-8 shadow-md border border-amber-500/20 flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 bg-amber-400/10 px-3 py-1 rounded-full border border-amber-400/20">
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>پرونده تحلیلی کسب‌وکار زیبانو</span>
+    <div dir="rtl" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+      {/* Executive Dossier Framing Banner (concise intro without recreating Section 1 landing) */}
+      <header className="rounded-3xl bg-gradient-to-l from-[#2a0e44] via-[#3b185f] to-[#2f124c] text-white p-5 sm:p-7 border border-purple-950/30 shadow-sm">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div className="space-y-2 max-w-3xl">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[#f4d571] font-semibold">
+              <Layers className="w-4 h-4" />
+              <span>پرونده تحلیلی کسب‌وکار زیبانو</span>
+              <span className="text-purple-300/60" aria-hidden="true">·</span>
+              <span className="text-purple-100/90 tabular-nums">
+                بخش {currentMeta.number} از ۷
+              </span>
+            </div>
+            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white [text-wrap:balance]">
+              تحلیل مسئله، منطق کسب‌وکار، اعتبارسنجی و نقشه سفر کاربر
+            </h1>
+            <p className="text-xs sm:text-sm text-purple-100/85 leading-relaxed">
+              این پرونده برای بررسی سریع منطق تجاری زیبانو طراحی شده است تا در هر بخش، ارتباط میان نیاز بازار، مرزبندی خدمات آنلاین و فیزیکی و مسیر عملیاتی سامانه به صورت تعاملی قابل ارزیابی باشد.
+            </p>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            مستندات اعتبارسنجی، مدل کسب‌وکار و نقشه راه «زیبانو»
-          </h1>
-          <p className="text-xs sm:text-sm text-purple-200 max-w-2xl leading-relaxed">
-            بررسی جامع اصطکاک‌های بازار زیبایی، ارزیابی ایده با پرسش‌های هشت‌گانه بلوغ کسب‌وکار، گزارش مصاحبه‌های میدانی، نقشه تعاملی سفر مشتری و تفکیک فرایندهای برخط از فیزیکی.
-          </p>
-        </div>
 
-        <button
-          onClick={onGoToMVP}
-          className="self-start md:self-auto px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition-all shadow-sm flex items-center gap-2 shrink-0 cursor-pointer"
-        >
-          <span>ورود به سامانه عملیاتی (MVP)</span>
-          <ChevronLeft className="w-4 h-4" />
-        </button>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={onGoToMVP}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#d4af37] hover:bg-[#e1be4c] text-[#2a0e44] font-bold text-xs sm:text-sm transition-colors shadow-sm cursor-pointer whitespace-nowrap"
+            >
+              <span>ورود به سامانه عملیاتی (MVP)</span>
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile Compact Section Selector */}
+      <div className="lg:hidden">
+        <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
+          {DOSSIER_SECTIONS.map((sec) => {
+            const Icon = SECTION_ICONS[sec.id];
+            const isActive = sec.id === activeSection;
+            return (
+              <button
+                key={sec.id}
+                type="button"
+                onClick={() => handleSelectSection(sec.id)}
+                className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+                  isActive
+                    ? 'bg-[#2a0e44] text-white border-[#2a0e44] shadow-sm'
+                    : 'bg-white text-slate-700 border-purple-900/12 hover:bg-purple-50'
+                }`}
+              >
+                <Icon
+                  className={`w-3.5 h-3.5 ${
+                    isActive ? 'text-[#d4af37]' : 'text-[#3b185f]'
+                  }`}
+                />
+                <span className="tabular-nums">{sec.number}.</span>
+                <span>{sec.shortTitle}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Main Grid: Sticky Sidebar TOC + Content Area */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Navigation Sidebar */}
-        <aside className="lg:col-span-4 bg-white p-4 rounded-2xl border border-slate-200/90 shadow-xs space-y-2 sticky top-24">
-          <div className="px-3 py-2 text-xs font-bold text-slate-500 border-b border-slate-100">
-            فهرست بخش‌های پرونده تحلیلی
-          </div>
-          <nav className="space-y-1">
-            {sections.map((sec) => {
-              const Icon = sec.icon;
-              const isActive = activeSection === sec.id;
+      {/* Main Layout: Sticky Sidebar TOC + Interactive Content Surface */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Desktop Sidebar Navigation */}
+        <aside className="hidden lg:block lg:col-span-3 sticky top-24">
+          <nav
+            aria-label="فهرست بخش‌های پرونده تحلیلی"
+            className="rounded-2xl border border-purple-900/10 bg-white p-3 space-y-1"
+          >
+            <div className="px-3 py-2 text-[11px] font-bold text-slate-500 border-b border-slate-100 mb-1.5 flex items-center justify-between">
+              <span>فهرست پرونده (۷ بخش)</span>
+              <span className="tabular-nums text-[#3b185f]">{currentMeta.number}/۷</span>
+            </div>
+
+            {DOSSIER_SECTIONS.map((sec) => {
+              const Icon = SECTION_ICONS[sec.id];
+              const isActive = sec.id === activeSection;
               return (
                 <button
                   key={sec.id}
-                  onClick={() => setActiveSection(sec.id)}
-                  className={`w-full text-right p-3 rounded-xl text-xs font-bold transition-all flex items-center gap-2.5 cursor-pointer ${
+                  type="button"
+                  onClick={() => handleSelectSection(sec.id)}
+                  className={`w-full text-right px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-xs font-semibold transition-all cursor-pointer ${
                     isActive
-                      ? 'bg-[#3b185f] text-white shadow-xs'
-                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                      ? 'bg-[#2a0e44] text-white shadow-sm'
+                      : 'text-slate-700 hover:bg-purple-50/80 hover:text-[#2a0e44]'
                   }`}
                 >
-                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-amber-300' : 'text-slate-400'}`} />
-                  <span className="truncate">{sec.title}</span>
+                  <span
+                    className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 tabular-nums text-[11px] font-bold ${
+                      isActive
+                        ? 'bg-[#d4af37] text-[#2a0e44]'
+                        : 'bg-purple-50 text-[#3b185f]'
+                    }`}
+                  >
+                    {sec.number}
+                  </span>
+                  <span className="flex-1 truncate">{sec.shortTitle}</span>
+                  <Icon
+                    className={`w-3.5 h-3.5 shrink-0 ${
+                      isActive ? 'text-[#f4d571]' : 'text-slate-400'
+                    }`}
+                  />
                 </button>
               );
             })}
           </nav>
-
-          <div className="pt-3 border-t border-slate-100 px-3 text-[11px] text-slate-500 leading-relaxed">
-            پرونده تحلیلی زیبانو و ماژول‌های سامانه عملیاتی MVP به صورت یکپارچه و منطبق بر نیازهای واقعی طراحی شده‌اند.
-          </div>
         </aside>
 
-        {/* Content Section */}
-        <main className="lg:col-span-8 space-y-8 bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-xs text-right">
-          {/* Section 1: Landing & Presentation */}
-          {activeSection === 'landing' && (
-            <div className="space-y-6">
-              <div className="border-b border-slate-100 pb-4">
-                <span className="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md">بخش اول</span>
-                <h2 className="text-2xl font-black text-slate-900 mt-2">
-                  صفحه فرود اولیه (Landing Page) و هویت کسب‌وکار
+        {/* Active Section Workspace */}
+        <main className="lg:col-span-9 min-w-0">
+          <div className="rounded-3xl border border-purple-900/10 bg-white p-5 sm:p-7 space-y-6">
+            {/* Section Title Header */}
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-5 border-b border-purple-900/10">
+              <div className="space-y-1">
+                <div className="text-xs font-bold text-[#9a7414] tabular-nums">
+                  بخش {currentMeta.number} از ۷
+                </div>
+                <h2 className="text-lg sm:text-xl font-extrabold text-[#2a0e44]">
+                  {currentMeta.number}. {currentMeta.title}
                 </h2>
-              </div>
-
-              <div className="space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                <div className="p-4 rounded-2xl bg-purple-50/70 border border-purple-200/80 space-y-2">
-                  <h3 className="font-bold text-base text-[#3b185f]">۱. عنوان کسب‌وکار:</h3>
-                  <p className="font-semibold text-slate-900">
-                    زیبانو | سامانه هوشمند جستجو، مقایسه و رزرو آنلاین آرایشگاه
-                  </p>
-                  <span className="text-xs text-amber-800 font-bold block">
-                    شعار اصلی: «زیبانو؛ انتخاب آگاهانه، رزرو آسان»
-                  </span>
-                </div>
-
-                <div className="space-y-2">
-                  <h3 className="font-bold text-slate-900 text-sm">۲. بیانیه ارزش پیشنهادی (Value Proposition):</h3>
-                  <blockquote className="p-4 rounded-xl bg-slate-50 border-r-4 border-amber-500 text-slate-800 text-xs sm:text-sm leading-relaxed">
-                    «زیبانو» پلتفرمی یکپارچه برای جستجو، مقایسه و رزرو آنلاین آرایشگاه‌های زنانه و مردانه است. ما به شما کمک می‌کنیم بدون سردرگمی در شبکه‌های اجتماعی، آرایشگاه مناسب خود را بر اساس موقعیت مکانی، قیمت شفاف و نمونه‌کارهای واقعی پیدا کنید. همچنین با قابلیت «شبیه‌ساز زیبایی» می‌توانید پیش از مراجعه، مدل مو را روی چهره خود ارزیابی کرده و با امکان ویژه «رزرو خدمات در محل»، زیبایی را به خانه خود بیاورید.
-                  </blockquote>
-                </div>
-
-                <div className="space-y-3 pt-2">
-                  <h3 className="font-bold text-slate-900 text-sm">۳. تبیین مخاطبان هدف:</h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2">
-                      <span className="font-bold text-[#3b185f] block">مشتریان (خدمات‌گیرندگان):</span>
-                      <ul className="list-disc list-inside space-y-1.5 text-xs text-slate-600">
-                        <li>افرادی که به دنبال پیدا کردن سریع آرایشگاه مناسب، مقایسه شفاف قیمت‌ها و دیدن نمونه‌کارهای واقعی هستند.</li>
-                        <li>افرادی که در انتخاب مدل مو یا استایل مناسب با چهره خود دچار تردید هستند و ابزار پیش‌نمایش می‌خواهند.</li>
-                        <li>افرادی که به دلیل محدودیت‌های جسمانی (مانند بیماران، مصدومان یا سالمندان) یا مشغله کاری، نیاز به دریافت خدمات آرایشگری در محل دارند.</li>
-                      </ul>
-                    </div>
-
-                    <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2">
-                      <span className="font-bold text-amber-800 block">آرایشگران و صاحبان آرایشگاه:</span>
-                      <ul className="list-disc list-inside space-y-1.5 text-xs text-slate-600">
-                        <li>صاحبان سالن که می‌خواهند خدمات، قیمت‌ها و نمونه‌کارهای خود را به مخاطبان بیشتری معرفی کنند.</li>
-                        <li>آرایشگرانی که می‌خواهند زمان‌های خالی خود را مدیریت کرده و نوبت‌ها را به جای دفتر کاغذی، به سادگی و برخط پیگیری نمایند.</li>
-                        <li>آرایشگران حرفه‌ای که تمایل دارند با ارائه خدمات در محل، سهم درآمدی بیشتری از بازار کسب کنند.</li>
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-2 pt-2">
-                  <h3 className="font-bold text-slate-900 text-sm">۴. دکمه‌های فراخوان اقدام (Call to Action):</h3>
-                  <div className="flex flex-wrap gap-3">
-                    <span className="px-3 py-1.5 rounded-lg bg-[#3b185f] text-white font-bold text-xs">
-                      دکمه اصلی: جستجوی آرایشگاه
-                    </span>
-                    <span className="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs">
-                      دکمه فرعی: ثبت‌نام آرایشگر / ورود به پنل
-                    </span>
-                    <span className="px-3 py-1.5 rounded-lg bg-purple-100 text-purple-900 font-bold text-xs">
-                      امکان جدید: شبیه‌ساز زیبایی چهره
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Section 2: Frictions */}
-          {activeSection === 'frictions' && (
-            <div className="space-y-6">
-              <div className="border-b border-slate-100 pb-4">
-                <span className="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md">بخش دوم</span>
-                <h2 className="text-2xl font-black text-slate-900 mt-2">
-                  تبیین اصطکاک‌ها و صورت‌بندی مسئله (Problem Formulation)
-                </h2>
-              </div>
-
-              <div className="space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                <p>
-                  در حال حاضر، فرآیند پیدا کردن آرایشگاه مناسب و دریافت خدمات زیبایی، برای بسیاری از کاربران با چالش‌ها و ناکارآمدی‌های متعددی همراه است. الگوهای جاری (مانند اینستاگرام، پرس‌وجوی دهان‌به‌دهان یا تماس تلفنی) پاسخگوی کامل نیازها نیستند. مهم‌ترین اصطکاک‌ها عبارتند از:
-                </p>
-
-                <div className="space-y-3">
-                  <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
-                    <h4 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-red-100 text-red-700 text-xs flex items-center justify-center font-bold">۱</span>
-                      پراکندگی اطلاعات و دشواری در مقایسه:
-                    </h4>
-                    <p className="text-slate-600 text-xs">
-                      اطلاعات خدمات، قیمت‌ها، نمونه‌کارها و موقعیت مکانی در بسترهای مختلف پراکنده است و بررسی همزمان چند سالن بسیار زمان‌بر است.
-                    </p>
-                  </div>
-
-                  <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
-                    <h4 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-red-100 text-red-700 text-xs flex items-center justify-center font-bold">۲</span>
-                      عدم شفافیت در قیمت‌ها:
-                    </h4>
-                    <p className="text-slate-600 text-xs">
-                      قیمت‌ها به صورت شفاف اعلام نمی‌شوند و مشتری تنها پس از تماس یا در زمان تسویه‌حساب با هزینه‌های غیرمنتظره روبه‌رو می‌شود.
-                    </p>
-                  </div>
-
-                  <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
-                    <h4 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-red-100 text-red-700 text-xs flex items-center justify-center font-bold">۳</span>
-                      نارسایی در نمایش نمونه‌کارها و انتخاب آگاهانه:
-                    </h4>
-                    <p className="text-slate-600 text-xs">
-                      تصاویر بدون تفکیک موضوعی بارگذاری می‌شوند و مشتری نمی‌تواند نمونه کارهای مرتبط با نیاز خود را به سرعت فیلتر کند.
-                    </p>
-                  </div>
-
-                  {/* Added Friction: Beauty Simulator Need */}
-                  <div className="p-4 rounded-xl border border-purple-200 bg-purple-50/50 space-y-1">
-                    <h4 className="font-bold text-[#3b185f] text-sm flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-purple-200 text-[#3b185f] text-xs flex items-center justify-center font-bold">۴</span>
-                      دشواری انتخاب مدل زیبایی متناسب با چهره:
-                    </h4>
-                    <p className="text-slate-700 text-xs leading-relaxed">
-                      مشتریان ممکن است در تصاویر شبکه‌های اجتماعی یا نمونه‌کارهای آرایشگاه‌ها، مدل مو یا آرایش زیبایی را مشاهده کنند؛ اما نمی‌توانند تصور کنند که همان مدل روی چهره خودشان چه ظاهری خواهد داشت. این موضوع باعث تردید در انتخاب مدل، ترس از خراب شدن ظاهر و پشیمانی بعد از دریافت خدمات می‌شود. زیبانو با قابلیت «شبیه‌ساز زیبایی» این چالش را برطرف می‌کند تا کاربر پیش از تصمیم‌گیری نهایی، تطابق مدل را با چهره خود بسنجد.
-                    </p>
-                  </div>
-
-                  <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
-                    <h4 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-red-100 text-red-700 text-xs flex items-center justify-center font-bold">۵</span>
-                      دشواری در هماهنگی و رزرو نوبت:
-                    </h4>
-                    <p className="text-slate-600 text-xs">
-                      رزرو تلفنی یا پیامکی منجر به تداخل زمانی، فراموشی نوبت و اتلاف وقت دوطرفه مشتری و سالن‌دار می‌شود.
-                    </p>
-                  </div>
-
-                  <div className="p-4 rounded-xl border border-slate-200 bg-amber-50/50 space-y-1">
-                    <h4 className="font-bold text-amber-900 text-sm flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-amber-200 text-amber-900 text-xs flex items-center justify-center font-bold">۶</span>
-                      محدودیت در دسترسی برای افراد دارای شرایط خاص:
-                    </h4>
-                    <p className="text-slate-700 text-xs">
-                      افراد آسیب‌دیده، بیماران، سالمندان یا مادران دارای نوزاد و افراد پرمشغله بستری برای دسترسی آسان به خدمات زیبایی در محل سکونت خود ندارند.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-purple-50 border border-purple-200 space-y-1">
-                  <h4 className="font-bold text-[#3b185f] text-sm">نتیجه‌گیری و صورت‌بندی نهایی مسئله:</h4>
-                  <p className="text-xs text-slate-700 leading-relaxed">
-                    «کاربران برای پیدا کردن آرایشگاه مناسب، ارزیابی مدل متناسب با چهره، مقایسه خدمات و قیمت‌ها، و رزرو نوبت با فرآیندی زمان‌بر، پراکنده و بدون شفافیت مواجه هستند. همچنین بستری یکپارچه برای دسترسی مطمئن به خدمات در محل برای افراد دارای محدودیت تردد وجود ندارد.»
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Section 3: Eight Questions (Interactive Accordion) */}
-          {activeSection === 'questions' && (
-            <div className="space-y-6">
-              <div className="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                  <span className="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md">بخش سوم</span>
-                  <h2 className="text-2xl font-black text-slate-900 mt-2">
-                    ارزیابی ایده با پرسش‌های هشت‌گانه بلوغ کسب‌وکار
-                  </h2>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setExpandedQuestions({ 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true })}
-                    className="text-[11px] font-bold text-[#3b185f] hover:underline"
-                  >
-                    گسترش همه
-                  </button>
-                  <span className="text-slate-300">|</span>
-                  <button
-                    onClick={() => setExpandedQuestions({})}
-                    className="text-[11px] font-bold text-slate-500 hover:underline"
-                  >
-                    بستن همه
-                  </button>
-                </div>
-              </div>
-
-              <div className="space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                {/* Q1 */}
-                <div className="border border-slate-200 rounded-2xl bg-white overflow-hidden shadow-xs">
-                  <button
-                    onClick={() => toggleQuestion(1)}
-                    className="w-full p-4 text-right font-black text-sm text-[#3b185f] bg-slate-50/70 hover:bg-slate-100/80 flex items-center justify-between gap-3 transition-colors cursor-pointer"
-                  >
-                    <span className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-[#3b185f] text-white flex items-center justify-center text-xs">۱</span>
-                      آیا اصلاً هم‌اکنون کسی منتظر مطرح شدن چنین ایده‌ای در بازار است؟
-                    </span>
-                    {expandedQuestions[1] ? <ChevronUp className="w-4 h-4 text-slate-500" /> : <ChevronDown className="w-4 h-4 text-slate-500" />}
-                  </button>
-                  {expandedQuestions[1] && (
-                    <div className="p-5 space-y-3 border-t border-slate-100 text-slate-600 text-xs leading-relaxed">
-                      <p>
-                        <strong>پاسخ تحلیلی:</strong> بله. در حوزه خدمات شخصی و مراقبت فردی، نیاز به آرایشگری یک نیاز تکرارشونده و همیشگی است و صورت مسئله از قبل در ذهن مشتریان تثبیت شده است:
-                      </p>
-                      <ul className="list-disc list-inside space-y-1.5 pr-2">
-                        <li><strong>نارسایی روش‌های سنتی:</strong> جستجوی دستی در اینستاگرام یا تکیه بر پرس‌وجوی آشنایان زمان‌بر، نامطمئن و خسته‌کننده است.</li>
-                        <li><strong>پذیرش بازار دیجیتال:</strong> استقبال از سامانه‌های سفارش آنلاین غذا و نوبت‌دهی پزشکی نشان می‌دهد جامعه مخاطب کاملاً آماده پذیرش رزرو آنلاین آرایشگاهی است.</li>
-                        <li><strong>نیاز کشف‌شده خدمات در محل:</strong> افراد بیمار، سالمندان، مادران و شاغلان همواره در پی راهی امن برای دریافت خدمات زیبایی در منزل بوده‌اند.</li>
-                      </ul>
-                      <div className="p-3 rounded-xl bg-purple-50/70 border border-purple-200/60 font-bold text-[#3b185f] text-[11px]">
-                        نتیجه: زیبانو نیازی را از صفر جعل نمی‌کند، بلکه راه‌حل ساده‌تر، شفاف‌تر و مطمئن‌تری برای تقاضای بالفعل موجود ارائه می‌دهد.
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Q2 */}
-                <div className="border border-slate-200 rounded-2xl bg-white overflow-hidden shadow-xs">
-                  <button
-                    onClick={() => toggleQuestion(2)}
-                    className="w-full p-4 text-right font-black text-sm text-[#3b185f] bg-slate-50/70 hover:bg-slate-100/80 flex items-center justify-between gap-3 transition-colors cursor-pointer"
-                  >
-                    <span className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-[#3b185f] text-white flex items-center justify-center text-xs">۲</span>
-                      آیا این ایده صرفاً حاصل دلبستگی شخصی است یا ارزش اقتصادی و واقعی خلق می‌کند؟
-                    </span>
-                    {expandedQuestions[2] ? <ChevronUp className="w-4 h-4 text-slate-500" /> : <ChevronDown className="w-4 h-4 text-slate-500" />}
-                  </button>
-                  {expandedQuestions[2] && (
-                    <div className="p-5 space-y-3 border-t border-slate-100 text-slate-600 text-xs leading-relaxed">
-                      <p>
-                        خیر، صرفاً علاقه شخصی نیست؛ بلکه پاسخی مبتنی بر مشاهدات میدانی و منافع متقابل دو سوی بازار است:
-                      </p>
-                      <ul className="list-disc list-inside space-y-1.5 pr-2">
-                        <li><strong>برای مشتریان:</strong> صرفه‌جویی ملموس بیش از ۹۰ دقیقه‌ای در هر رزرو، حذف ریسک پشیمانی با شبیه‌ساز چهره و آگاهی از تعرفه قبل از هر تصمیم.</li>
-                        <li><strong>برای آرایشگران:</strong> پر کردن ساعات خالی در طول هفته، ارتقای برند و نظم‌بخشی به حساب‌ها به جای تکیه بر یادداشت‌های کاغذی.</li>
-                        <li><strong>مسئولیت اجتماعی:</strong> امکان بهره‌مندی اقشار دارای محدودیت حرکتی و سالمندان از خدمات آراستگی در محیط امن خانه.</li>
-                      </ul>
-                    </div>
-                  )}
-                </div>
-
-                {/* Q3 */}
-                <div className="border border-slate-200 rounded-2xl bg-white overflow-hidden shadow-xs">
-                  <button
-                    onClick={() => toggleQuestion(3)}
-                    className="w-full p-4 text-right font-black text-sm text-[#3b185f] bg-slate-50/70 hover:bg-slate-100/80 flex items-center justify-between gap-3 transition-colors cursor-pointer"
-                  >
-                    <span className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-[#3b185f] text-white flex items-center justify-center text-xs">۳</span>
-                      ایده در کدام طبقه‌بندی نوآوری قرار می‌گیرد؟ (نوظهور، ترکیبی یا تطبیقی)
-                    </span>
-                    {expandedQuestions[3] ? <ChevronUp className="w-4 h-4 text-slate-500" /> : <ChevronDown className="w-4 h-4 text-slate-500" />}
-                  </button>
-                  {expandedQuestions[3] && (
-                    <div className="p-5 space-y-2 border-t border-slate-100 text-slate-600 text-xs leading-relaxed">
-                      <p>
-                        ایده زیبانو در زمره <strong>ایده ترکیبی (Combined Idea)</strong> تعریف می‌شود. زیبانو چندین مولفه اثبات‌شده را در یک بستر واحد گردآوری کرده است:
-                      </p>
-                      <ul className="list-disc list-inside space-y-1 pr-2">
-                        <li>موتور جستجو و نقشه جغرافیایی سالن‌ها با محاسبه زمان سفر</li>
-                        <li>جدول مقایسه تطبیقی چند سالن در یک قاب</li>
-                        <li>شبیه‌ساز زیبایی چهره برای سنجش قبل از انتخاب</li>
-                        <li>سیستم نوبت‌دهی خدمات در محل به صورت اختصاصی</li>
-                      </ul>
-                    </div>
-                  )}
-                </div>
-
-                {/* Q4 */}
-                <div className="border border-slate-200 rounded-2xl bg-white overflow-hidden shadow-xs">
-                  <button
-                    onClick={() => toggleQuestion(4)}
-                    className="w-full p-4 text-right font-black text-sm text-[#3b185f] bg-slate-50/70 hover:bg-slate-100/80 flex items-center justify-between gap-3 transition-colors cursor-pointer"
-                  >
-                    <span className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-[#3b185f] text-white flex items-center justify-center text-xs">۴</span>
-                      ظرفیت رشد و مقیاس‌پذیری پلتفرم در چه ابعادی پیش‌بینی شده است؟
-                    </span>
-                    {expandedQuestions[4] ? <ChevronUp className="w-4 h-4 text-slate-500" /> : <ChevronDown className="w-4 h-4 text-slate-500" />}
-                  </button>
-                  {expandedQuestions[4] && (
-                    <div className="p-5 space-y-3 border-t border-slate-100 text-slate-600 text-xs leading-relaxed">
-                      <p>
-                        زیبانو به عنوان یک مارکت‌پلیس دوسویه (Two-Sided Marketplace)، ظرفیت رشد مقیاس‌پذیر در دو فاز را داراست:
-                      </p>
-                      <ul className="list-disc list-inside space-y-1.5 pr-2">
-                        <li><strong>فاز متمرکز شهری:</strong> تثبیت شبکه اولیه با ۵۰ تا ۱۰۰ آرایشگاه ممتاز در شهرهای آزمایشی و بهینه‌سازی زنجیره رزرو.</li>
-                        <li><strong>گسترش ملی:</strong> معماری نرم‌افزاری بر پایه شهرها و مناطق مستقل طراحی شده و هزینه توسعه فنی برای ورود به کلان‌شهرها ناچیز است.</li>
-                      </ul>
-                    </div>
-                  )}
-                </div>
-
-                {/* Q5 */}
-                <div className="border border-slate-200 rounded-2xl bg-white overflow-hidden shadow-xs">
-                  <button
-                    onClick={() => toggleQuestion(5)}
-                    className="w-full p-4 text-right font-black text-sm text-[#3b185f] bg-slate-50/70 hover:bg-slate-100/80 flex items-center justify-between gap-3 transition-colors cursor-pointer"
-                  >
-                    <span className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-[#3b185f] text-white flex items-center justify-center text-xs">۵</span>
-                      جریان‌های درآمدی و تمایل به پرداخت طرفین چگونه ساختاربندی شده است؟
-                    </span>
-                    {expandedQuestions[5] ? <ChevronUp className="w-4 h-4 text-slate-500" /> : <ChevronDown className="w-4 h-4 text-slate-500" />}
-                  </button>
-                  {expandedQuestions[5] && (
-                    <div className="p-5 space-y-3 border-t border-slate-100 text-slate-600 text-xs leading-relaxed">
-                      <p>
-                        <strong>سمت مشتری:</strong> جستجو، مقایسه، استفاده از نقشه و رزرو در سالن کاملاً رایگان است. در رزرو خدمات در محل، مبلغ مشخصی تحت عنوان هزینه تضمین اعزام و ایاب‌وذهاب شفاف‌سازی می‌شود.
-                      </p>
-                      <p>
-                        <strong>سمت آرایشگر:</strong> درآمد پایدار پلتفرم از طریق کارمزد درصدی منصفانه از هر رزرو قطعی، حق عضویت اشتراکی فصلی برای ارتقای جایگاه در نتایج جستجو و کارمزد معرفی سفارش‌های در محل تامین می‌گردد.
-                      </p>
-                    </div>
-                  )}
-                </div>
-
-                {/* Q6 */}
-                <div className="border border-slate-200 rounded-2xl bg-white overflow-hidden shadow-xs">
-                  <button
-                    onClick={() => toggleQuestion(6)}
-                    className="w-full p-4 text-right font-black text-sm text-[#3b185f] bg-slate-50/70 hover:bg-slate-100/80 flex items-center justify-between gap-3 transition-colors cursor-pointer"
-                  >
-                    <span className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-[#3b185f] text-white flex items-center justify-center text-xs">۶</span>
-                      آیا امکان ارزیابی میدانی و دریافت بازخورد سریع در نسخه فعلی فراهم است؟
-                    </span>
-                    {expandedQuestions[6] ? <ChevronUp className="w-4 h-4 text-slate-500" /> : <ChevronDown className="w-4 h-4 text-slate-500" />}
-                  </button>
-                  {expandedQuestions[6] && (
-                    <div className="p-5 space-y-2 border-t border-slate-100 text-slate-600 text-xs leading-relaxed">
-                      <p>
-                        بله. محصول در قالب این سامانه به صورت عمومی مستقر شده و تمام فرایندها از ثبت‌نام کاربران، ایجاد آرایشگاه جدید، بارگذاری نمونه‌کارها، تقویم و مسدودسازی سانس‌ها تا رزرو نوبت با ماندگاری در LocalStorage به شکل عملیاتی قابل تست و اعتبارسنجی است.
-                      </p>
-                    </div>
-                  )}
-                </div>
-
-                {/* Q7 */}
-                <div className="border border-slate-200 rounded-2xl bg-white overflow-hidden shadow-xs">
-                  <button
-                    onClick={() => toggleQuestion(7)}
-                    className="w-full p-4 text-right font-black text-sm text-[#3b185f] bg-slate-50/70 hover:bg-slate-100/80 flex items-center justify-between gap-3 transition-colors cursor-pointer"
-                  >
-                    <span className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-[#3b185f] text-white flex items-center justify-center text-xs">۷</span>
-                      چه راهکارهایی برای مواجهه با موانع عملیاتی پیش‌بینی شده است؟
-                    </span>
-                    {expandedQuestions[7] ? <ChevronUp className="w-4 h-4 text-slate-500" /> : <ChevronDown className="w-4 h-4 text-slate-500" />}
-                  </button>
-                  {expandedQuestions[7] && (
-                    <div className="p-5 space-y-2 border-t border-slate-100 text-slate-600 text-xs leading-relaxed">
-                      <ul className="list-disc list-inside space-y-1.5 pr-2">
-                        <li><strong>چالش جذب اولیه آرایشگران (مسئله مرغ و تخم‌مرغ):</strong> شروع با آرایشگاه‌های معتبر محلی با ارائه پنل رایگان و هدایت مشتریان مستقیم.</li>
-                        <li><strong>اطمینان از ایمنی خدمات در منزل:</strong> ایجاد فرآیند احراز هویت دوطرفه، ثبت جزئیات آدرس و کد رهگیری اختصاصی.</li>
-                        <li><strong>قابلیت شبیه‌ساز:</strong> پیاده‌سازی ماژول سبک بر پایه مقایسه تصویری و اسلایدر Before/After برای اطمینان از عملکرد سریع حتی با اینترنت کم‌سرعت.</li>
-                      </ul>
-                    </div>
-                  )}
-                </div>
-
-                {/* Q8 */}
-                <div className="border border-slate-200 rounded-2xl bg-white overflow-hidden shadow-xs">
-                  <button
-                    onClick={() => toggleQuestion(8)}
-                    className="w-full p-4 text-right font-black text-sm text-[#3b185f] bg-slate-50/70 hover:bg-slate-100/80 flex items-center justify-between gap-3 transition-colors cursor-pointer"
-                  >
-                    <span className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-[#3b185f] text-white flex items-center justify-center text-xs">۸</span>
-                      کاربران در حال حاضر چگونه این نیاز را برطرف می‌کنند و سهم زیبانو کجاست؟
-                    </span>
-                    {expandedQuestions[8] ? <ChevronUp className="w-4 h-4 text-slate-500" /> : <ChevronDown className="w-4 h-4 text-slate-500" />}
-                  </button>
-                  {expandedQuestions[8] && (
-                    <div className="p-5 space-y-3 border-t border-slate-100 text-slate-600 text-xs leading-relaxed">
-                      <p>
-                        کاربران هم‌اکنون این هزینه را مستقیماً و به شکل نقدی یا کارتخوان در سالن‌ها می‌پردازند، اما هزینه بالایی از لحاظ وقت تلف‌شده، بنزین، تماس‌های مکرر و استرس ناشی از عدم تطابق مدل پرداخت می‌کنند. زیبانو نه تنها این هزینه‌های پنهان را حذف می‌کند، بلکه بازاری تازه برای خدمات در محل و مشتریان وفادار خلق می‌نماید.
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Section 4: Classification & Boundaries */}
-          {activeSection === 'classification' && (
-            <div className="space-y-6">
-              <div className="border-b border-slate-100 pb-4">
-                <span className="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md">بخش چهارم</span>
-                <h2 className="text-2xl font-black text-slate-900 mt-2">
-                  طبقه‌بندی ایده و مرزبندی فرایندها (Online vs Offline)
-                </h2>
-              </div>
-
-              <div className="space-y-5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                <div className="p-4 rounded-xl bg-purple-50/70 border border-purple-200">
-                  <span className="font-bold text-[#3b185f]">نوع ایده: ایده ترکیبی (Combined Idea)</span>
-                  <p className="text-xs text-slate-600 mt-1">
-                    ترکیب رزرو آنلاین، مقایسه شفاف قیمت، نقشه و محاسبه مسافت، شبیه‌ساز چهره و اعزام آرایشگر به محل.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  {/* Online */}
-                  <div className="p-5 rounded-2xl border border-emerald-200 bg-emerald-50/30 space-y-3">
-                    <div className="flex items-center gap-2 font-bold text-emerald-900 text-sm">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                      <span>فرایندهای برخط (آنلاین - داخل سامانه زیبانو):</span>
-                    </div>
-                    <ul className="space-y-2 text-xs text-slate-700 list-disc list-inside">
-                      <li>جستجو و فیلتر پیشرفته بر اساس شهر، نام، جنسیت، قیمت و خدمات در محل</li>
-                      <li>صفحات اختصاصی تفکیک‌شده برای آرایشگاه‌های زنانه و پیرایش‌های مردانه</li>
-                      <li>مشاهده نقشه تعاملی، محاسبه مسافت (کیلومتر) و برآورد زمان سفر با خودرو یا پیاده</li>
-                      <li>مقایسه همزمان ۲ یا ۳ آرایشگاه در یک جدول تطبیقی با گالری بزرگ‌نمایی</li>
-                      <li>آزمایش مدل‌ها در شبیه‌ساز چهره پیش از رزرو نوبت</li>
-                      <li>ثبت و پیگیری رزرو آنلاین با آدرس و جزئیات خدمت در محل</li>
-                      <li>پنل آرایشگر برای مدیریت سانس‌ها، مسدودسازی زمان‌های استراحت و تایید درخواست‌ها</li>
-                      <li>سامانه پیام‌ها و یادآوری درون‌برنامه‌ای نوبت و پیشنهاد رزرو دوره‌ای مجدد</li>
-                    </ul>
-                  </div>
-
-                  {/* Offline */}
-                  <div className="p-5 rounded-2xl border border-slate-200 bg-slate-50 space-y-3">
-                    <div className="flex items-center gap-2 font-bold text-slate-900 text-sm">
-                      <MapPin className="w-4 h-4 text-[#3b185f]" />
-                      <span>فرایندهای برون‌خط (فیزیکی - خارج از سامانه):</span>
-                    </div>
-                    <ul className="space-y-2 text-xs text-slate-700 list-disc list-inside">
-                      <li>انجام فیزیکی خدمات تخصصی (کوتاهی، رنگ، اصلاح، گریم، براشینگ و...)</li>
-                      <li>مراجعه حضوری مشتری به آدرس سالن یا حضور آرایشگر در منزل مشتری</li>
-                      <li>تسویه‌حساب نهایی خدمت در محل با کارتخوان یا به صورت توافقی</li>
-                      <li>بررسی و رضایت کیفی حضوری در هنگام انجام کار</li>
-                    </ul>
-                  </div>
-                </div>
-
-                <div className="p-4 rounded-xl bg-slate-100 text-slate-700 text-xs">
-                  <strong>شفافیت مرزها:</strong> زیبانو بستر دیجیتال انتخاب آگاهانه، شبیه‌سازی و هماهنگی نوبت است؛ انجام فیزیکی خدمات در محیط واقعی و با بالاترین استانداردهای بهداشتی صورت می‌پذیرد.
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Section 5: Time and Cost Loss Model */}
-          {activeSection === 'time-cost' && (
-            <div className="space-y-6">
-              <div className="border-b border-slate-100 pb-4">
-                <span className="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md">بخش پنجم</span>
-                <h2 className="text-2xl font-black text-slate-900 mt-2">
-                  مدل بصری اتلاف زمان و هزینه کاربران در وضعیت سنتی
-                </h2>
-              </div>
-
-              <div className="space-y-6 text-xs sm:text-sm text-slate-700">
-                <p className="leading-relaxed">
-                  بر اساس تحلیل‌های میدانی و مقایسه فرایندها، صرفه‌جویی زمان حاصل از استفاده از زیبانو در مقایسه با روش سنتی به شرح زیر است:
-                </p>
-
-                {/* Comparative Infographic Box */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {/* Traditional Flow */}
-                  <div className="p-6 rounded-2xl border border-red-200 bg-red-50/30 space-y-4">
-                    <div className="flex items-center justify-between border-b border-red-200 pb-2">
-                      <span className="font-bold text-sm text-red-900">وضعیت سنتی (بدون زیبانو)</span>
-                      <span className="text-xs font-black text-red-700">حداقل ۱۲۰ دقیقه اتلاف</span>
-                    </div>
-
-                    <div className="space-y-3 text-xs">
-                      <div className="flex justify-between items-center bg-white p-2.5 rounded-lg border border-red-100">
-                        <span>گشتن در اینستاگرام و پیج‌ها:</span>
-                        <strong className="text-red-700 tabular-nums">۳۰ تا ۶۰ دقیقه</strong>
-                      </div>
-                      <div className="flex justify-between items-center bg-white p-2.5 rounded-lg border border-red-100">
-                        <span>ذخیره تصاویر و مقایسه ذهنی:</span>
-                        <strong className="text-red-700 tabular-nums">۲۰ دقیقه</strong>
-                      </div>
-                      <div className="flex justify-between items-center bg-white p-2.5 rounded-lg border border-red-100">
-                        <span>استعلام قیمت تلفنی و دایرکت:</span>
-                        <strong className="text-red-700 tabular-nums">۱۵ دقیقه</strong>
-                      </div>
-                      <div className="flex justify-between items-center bg-white p-2.5 rounded-lg border border-red-100">
-                        <span>رفت‌وآمد غیربهینه به سالن:</span>
-                        <strong className="text-red-700 tabular-nums">زمان و کرایه اضافی</strong>
-                      </div>
-                    </div>
-
-                    <div className="p-3 bg-red-100/70 rounded-xl text-red-950 font-bold text-xs text-center">
-                      نتیجه: اتلاف حداقل ۲ ساعت زمان + ریسک بالای انتخاب نامناسب و پشیمانی
-                    </div>
-                  </div>
-
-                  {/* With Zibano */}
-                  <div className="p-6 rounded-2xl border border-emerald-200 bg-emerald-50/40 space-y-4">
-                    <div className="flex items-center justify-between border-b border-emerald-200 pb-2">
-                      <span className="font-bold text-sm text-emerald-950">وضعیت با سامانه زیبانو</span>
-                      <span className="text-xs font-black text-emerald-700">حدود ۹ دقیقه</span>
-                    </div>
-
-                    <div className="space-y-3 text-xs">
-                      <div className="flex justify-between items-center bg-white p-2.5 rounded-lg border border-emerald-100">
-                        <span>جستجو با فیلتر شهر، جنسیت و نقشه:</span>
-                        <strong className="text-emerald-700 tabular-nums">۲ دقیقه</strong>
-                      </div>
-                      <div className="flex justify-between items-center bg-white p-2.5 rounded-lg border border-emerald-100">
-                        <span>مقایسه تطبیقی و شبیه‌ساز چهره:</span>
-                        <strong className="text-emerald-700 tabular-nums">۵ دقیقه</strong>
-                      </div>
-                      <div className="flex justify-between items-center bg-white p-2.5 rounded-lg border border-emerald-100">
-                        <span>انتخاب سانس آزاد و ثبت رزرو:</span>
-                        <strong className="text-emerald-700 tabular-nums">۲ دقیقه</strong>
-                      </div>
-                      <div className="flex justify-between items-center bg-white p-2.5 rounded-lg border border-emerald-100">
-                        <span>گزینه خدمات در محل:</span>
-                        <strong className="text-emerald-700">حذف کامل تردد</strong>
-                      </div>
-                    </div>
-
-                    <div className="p-3 bg-emerald-100/70 rounded-xl text-emerald-950 font-bold text-xs text-center">
-                      نتیجه: صرفه‌جویی بیش از ۱.۵ ساعت زمان + اطمینان خاطر از قیمت و مدل
-                    </div>
-                  </div>
-                </div>
-
-                {/* Progress bar visual */}
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                  <div className="flex justify-between text-xs font-bold">
-                    <span>نسبت زمان صرف‌شده برای نوبت‌گیری:</span>
-                    <span className="text-[#3b185f]">کاهش ۹۲ درصدی زمان هماهنگی</span>
-                  </div>
-                  <div className="w-full h-4 bg-red-200 rounded-full overflow-hidden flex">
-                    <div className="bg-emerald-500 h-full w-[8%]" title="با زیبانو (۹ دقیقه)" />
-                    <div className="bg-red-400 h-full w-[92%]" title="روش سنتی (۱۲۰ دقیقه)" />
-                  </div>
-                  <div className="flex justify-between text-[11px] text-slate-500">
-                    <span className="text-emerald-700 font-bold">زیبانو: ۹ دقیقه</span>
-                    <span className="text-red-700 font-bold">سنتی: ۱۲۰ دقیقه</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Section 6: Validation Report & Field Interviews */}
-          {activeSection === 'validation' && (
-            <div className="space-y-6">
-              <div className="border-b border-slate-100 pb-4">
-                <span className="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md">بخش ششم</span>
-                <h2 className="text-2xl font-black text-slate-900 mt-2">
-                  گزارش اعتبارسنجی اولیه مبتنی بر مصاحبه‌های میدانی
-                </h2>
-              </div>
-
-              <div className="space-y-5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                  <h4 className="font-bold text-slate-900 mb-1">روش تحقیق میدانی:</h4>
-                  <p className="text-xs text-slate-600">
-                    مصاحبه‌های نیمه‌ساختاریافته با مشتریان و سالن‌داران جهت استخراج نیازهای پنهان و الگوهای مصرف.
-                  </p>
-                </div>
-
-                <div className="space-y-3">
-                  <h3 className="font-bold text-slate-900 text-sm">یافته‌های میدانی و نقل‌قول‌های مستند کاربران:</h3>
-
-                  {/* Customer 1 */}
-                  <div className="p-4 rounded-xl border border-purple-200 bg-purple-50/40 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-[#3b185f]">مشتری ۱ (خانم، ۲۵ ساله)</span>
-                      <span className="text-[11px] bg-white px-2 py-0.5 rounded text-purple-700 border">مشتری سالن‌های بانوان</span>
-                    </div>
-                    <blockquote className="text-xs italic text-slate-700 leading-relaxed border-r-2 border-purple-400 pr-3">
-                      "من همیشه برای پیدا کردن مدل مو عکس‌های اینستاگرام رو ذخیره می‌کنم. ولی نمی‌دونم اون مدل روی موهای من هم قشنگ میشه یا نه. اگه بتونم قبل از رفتن، نتیجه رو روی عکس خودم ببینم، حتماً از این سایت استفاده می‌کنم."
-                    </blockquote>
-                  </div>
-
-                  {/* Customer 2 */}
-                  <div className="p-4 rounded-xl border border-purple-200 bg-purple-50/40 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-[#3b185f]">مشتری ۲ (آقا، ۳۰ ساله)</span>
-                      <span className="text-[11px] bg-white px-2 py-0.5 rounded text-purple-700 border">مشتری پیرایش‌های آقایان</span>
-                    </div>
-                    <blockquote className="text-xs italic text-slate-700 leading-relaxed border-r-2 border-purple-400 pr-3">
-                      "برای من قیمت و نزدیکی خیلی مهمه. الان باید زنگ بزنم به چند تا آرایشگاه و قیمت بپرسم. اگه یک جا همه رو نشون بده و بتونم مقایسه کنم، خیلی بهتره."
-                    </blockquote>
-                  </div>
-
-                  {/* Customer 3 */}
-                  <div className="p-4 rounded-xl border border-purple-200 bg-purple-50/40 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-[#3b185f]">مشتری ۳ (شاغل و متقاضی نوبت‌گیری غیرحضوری)</span>
-                      <span className="text-[11px] bg-white px-2 py-0.5 rounded text-purple-700 border">نیاز به رزرو آنلاین و یادآوری خودکار نوبت</span>
-                    </div>
-                    <blockquote className="text-xs italic text-slate-700 leading-relaxed border-r-2 border-purple-400 pr-3">
-                      "من از این که برای گرفتن نوبت باید کلی تلفنی حرف بزنم بدم میاد، چون گاهی وسط کارم هستم و نمیتونم. از اون طرف هم چون ذهنم درگیره، تاریخ نوبت رو فراموش میکنم. اگه بشه آنلاین نوبت گرفت و خود سیستم قبل از موعد بهم پیام یادآوری بده، دیگه هیچ مشکلی ندارم."
-                    </blockquote>
-                  </div>
-
-                  {/* Barber 1 */}
-                  <div className="p-4 rounded-xl border border-amber-200 bg-amber-50/40 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-amber-900">آرایشگر ۱ (آقا، ۴۵ ساله)</span>
-                      <span className="text-[11px] bg-white px-2 py-0.5 rounded text-amber-800 border">مدیر پیرایشگاه مردانه</span>
-                    </div>
-                    <blockquote className="text-xs italic text-slate-700 leading-relaxed border-r-2 border-amber-400 pr-3">
-                      "من یک مشتری داشتم که تصادف کرده بود و نمی‌تونست بیاد. من رفتم خونه‌شون و کارش رو انجام دادم. خیلی‌ها هستن که این مشکل رو دارن ولی نمی‌دونن به کی زنگ بزنن. اگه سایتی باشه که این خدمات رو معرفی کنه، عالیه."
-                    </blockquote>
-                  </div>
-
-                  {/* Barber 2 */}
-                  <div className="p-4 rounded-xl border border-amber-200 bg-amber-50/40 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-amber-900">آرایشگر ۲ (خانم، ۳۵ ساله)</span>
-                      <span className="text-[11px] bg-white px-2 py-0.5 rounded text-amber-800 border">مدیر سالن زیبایی بانوان</span>
-                    </div>
-                    <blockquote className="text-xs italic text-slate-700 leading-relaxed border-r-2 border-amber-400 pr-3">
-                      "من بیشتر مشتری‌هام از طریق معرفی میان. برای پر کردن ساعت‌های خالی، یک سامانه آنلاین می‌تونه خوب باشه. ولی نگرانم که نتونم نمونه‌کارهام رو درست نشون بدم."
-                    </blockquote>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Section 7: Interactive Customer Journey Map */}
-          {activeSection === 'journey' && (
-            <div className="space-y-6">
-              <div className="border-b border-slate-100 pb-4">
-                <span className="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md">بخش هفتم</span>
-                <h2 className="text-2xl font-black text-slate-900 mt-2">
-                  نقشه سفر مشتری (Interactive Customer Journey Map)
-                </h2>
-                <p className="text-xs text-slate-500 mt-1">
-                  بررسی گام‌به‌گام و تعاملی مسیر مشتری از احساس نیاز تا وفاداری، همراه با راهکار تحول‌آفرین زیبانو
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  {currentMeta.subtitle}
                 </p>
               </div>
+            </div>
 
-              {/* Step Selector Badges */}
-              <div className="flex flex-wrap items-center gap-2 p-2 bg-slate-50 rounded-2xl border border-slate-200">
-                {journeyStepsData.map((step) => (
-                  <button
-                    key={step.num}
-                    onClick={() => setActiveJourneyStep(step.num)}
-                    className={`px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                      activeJourneyStep === step.num
-                        ? 'bg-[#3b185f] text-white shadow-xs'
-                        : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
-                    }`}
-                  >
-                    <span className="w-4 h-4 rounded-full bg-amber-400 text-slate-900 text-[10px] flex items-center justify-center font-bold">
-                      {step.num}
-                    </span>
-                    <span>گام {step.num}</span>
-                  </button>
-                ))}
-              </div>
+            {/* Section Content Switcher */}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeSection}
+                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -6 }}
+                transition={{ duration: 0.2 }}
+              >
+                {/* SECTION 1: FRICTIONS WITH GRAPHICAL CONNECTION TO SOLUTION */}
+                {activeSection === 'frictions' && (
+                  <div className="space-y-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+                      {FRICTIONS_DATA.map((item) => {
+                        const Icon = FRICTION_ICONS[item.id] || AlertTriangle;
+                        const isSelected = item.id === selectedFrictionId;
 
-              {/* Active Step Showcase Card */}
-              {(() => {
-                const step = journeyStepsData.find(s => s.num === activeJourneyStep) || journeyStepsData[0];
-                return (
-                  <div className="border-2 border-[#3b185f]/30 rounded-3xl p-6 bg-gradient-to-b from-purple-50/30 to-white shadow-xs space-y-5">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-                      <div>
-                        <span className="text-xs font-black text-amber-700 bg-amber-100/70 px-2.5 py-0.5 rounded-md">
-                          مرحله {step.num} از ۶
+                        return (
+                          <motion.button
+                            key={item.id}
+                            type="button"
+                            onClick={() => setSelectedFrictionId(item.id)}
+                            whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+                            className={`text-right rounded-2xl p-4 border transition-colors flex flex-col justify-between gap-3 cursor-pointer ${
+                              isSelected
+                                ? 'bg-[#2a0e44] text-white border-[#2a0e44] shadow-sm'
+                                : 'bg-[#FAF8F5] text-slate-800 border-purple-900/10 hover:border-[#3b185f]/35 hover:bg-purple-50/50'
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <motion.div
+                                animate={
+                                  isSelected && !shouldReduceMotion
+                                    ? { scale: [1, 1.08, 1] }
+                                    : { scale: 1 }
+                                }
+                                transition={{ duration: 0.25 }}
+                                className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                                  isSelected
+                                    ? 'bg-[#d4af37] text-[#2a0e44]'
+                                    : 'bg-white text-[#3b185f] border border-purple-900/10'
+                                }`}
+                              >
+                                <Icon className="w-4 h-4" />
+                              </motion.div>
+                              <span
+                                className={`text-[11px] font-bold tabular-nums ${
+                                  isSelected ? 'text-[#f4d571]' : 'text-slate-400'
+                                }`}
+                              >
+                                ایستگاه {item.num}
+                              </span>
+                            </div>
+
+                            <div className="space-y-1">
+                              <h3
+                                className={`text-xs sm:text-sm font-bold leading-snug ${
+                                  isSelected ? 'text-white' : 'text-[#2a0e44]'
+                                }`}
+                              >
+                                {item.title}
+                              </h3>
+                              <p
+                                className={`text-[11px] leading-relaxed line-clamp-1 ${
+                                  isSelected ? 'text-purple-100/85' : 'text-slate-600'
+                                }`}
+                              >
+                                {item.shortSummary}
+                              </p>
+                            </div>
+                          </motion.button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Visual Graphic Connector Line (Problem -> Zibano Solution) */}
+                    <div className="flex items-center justify-center -my-3" aria-hidden="true">
+                      <svg viewBox="0 0 240 28" className="w-48 h-7 overflow-visible">
+                        <motion.path
+                          key={`connector-${activeFriction.id}`}
+                          d="M 120 0 L 120 26"
+                          fill="none"
+                          stroke="#d4af37"
+                          strokeWidth="2.5"
+                          strokeDasharray="4 4"
+                          initial={shouldReduceMotion ? { pathLength: 1 } : { pathLength: 0 }}
+                          animate={{ pathLength: 1 }}
+                          transition={{ duration: 0.3 }}
+                        />
+                        <circle cx="120" cy="4" r="3.5" fill="#3b185f" />
+                        <circle cx="120" cy="24" r="4" fill="#d4af37" />
+                      </svg>
+                    </div>
+
+                    {/* Synchronized Friction & Solution Surface (Clean dividers, no heavy nested boxes) */}
+                    <AnimatePresence mode="wait">
+                      <motion.div
+                        key={activeFriction.id}
+                        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -4 }}
+                        transition={{ duration: 0.18 }}
+                        className="rounded-2xl border border-purple-900/12 bg-[#FAF8F5] p-5 sm:p-6 space-y-5"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-purple-900/10">
+                          <h4 className="text-sm sm:text-base font-extrabold text-[#2a0e44]">
+                            {activeFriction.num}. {activeFriction.title}
+                          </h4>
+                          {activeFriction.highlight && (
+                            <span className="text-[11px] font-bold text-[#9a7414] inline-flex items-center gap-1">
+                              <Sparkles className="w-3.5 h-3.5" />
+                              <span>نقطه تمایز کلیدی زیبانو</span>
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
+                          {/* Problem + Impact with Hairline Divider */}
+                          <div className="md:col-span-7 divide-y divide-purple-900/10 space-y-4">
+                            <div className="pb-4 space-y-1.5">
+                              <div className="text-xs font-bold text-slate-800">
+                                شرح اصطکاک در بازار سنتی
+                              </div>
+                              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                {activeFriction.problemDetail}
+                              </p>
+                            </div>
+
+                            <div className="pt-1 space-y-1.5">
+                              <div className="text-xs font-bold text-rose-800">
+                                پیامد برای مشتری یا سالن
+                              </div>
+                              <p className="text-xs sm:text-sm text-rose-950/85 leading-relaxed">
+                                {activeFriction.impact}
+                              </p>
+                            </div>
+                          </div>
+
+                          {/* Visual Horizontal Bridge + Solution */}
+                          <div className="md:col-span-5 flex items-stretch gap-3">
+                            <div className="hidden md:flex flex-col items-center justify-center shrink-0" aria-hidden="true">
+                              <div className="w-6 h-[2px] bg-[#d4af37]" />
+                            </div>
+                            <div className="flex-1 rounded-2xl bg-[#2a0e44] text-white p-4 sm:p-5 flex flex-col justify-center space-y-2">
+                              <div className="text-xs font-bold text-[#f4d571] inline-flex items-center gap-1.5">
+                                <CheckCircle2 className="w-4 h-4" />
+                                <span>پاسخ مستقیم زیبانو</span>
+                              </div>
+                              <p className="text-xs sm:text-sm text-purple-50/95 leading-relaxed">
+                                {activeFriction.zibanoSolution}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </motion.div>
+                    </AnimatePresence>
+                  </div>
+                )}
+
+                {/* SECTION 2: EIGHT QUESTIONS (DESKTOP SPLIT MASTER-DETAIL + MOBILE ACCORDION) */}
+                {activeSection === 'questions' && (
+                  <div className="space-y-5">
+                    {/* Truthful Viewed Questions Progress Bar */}
+                    <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-purple-900/10">
+                      <span className="text-xs text-slate-600">
+                        روی هر پرسش کلیک کنید تا استدلال و جمع‌بندی آن را ببینید.
+                      </span>
+                      <div className="flex items-center gap-3">
+                        <span className="text-xs font-bold text-[#3b185f] tabular-nums">
+                          پرسش‌های بررسی‌شده: {toPersianDigits(viewedQuestions.length)} از ۸
                         </span>
-                        <h3 className="text-lg font-black text-slate-900 mt-1">
-                          {step.title}
-                        </h3>
-                        <span className="text-xs text-slate-400 font-mono">{step.sub}</span>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold px-3 py-1 rounded-full bg-red-100 text-red-800 flex items-center gap-1">
-                          <Frown className="w-3.5 h-3.5" />
-                          وضعیت احساسی سنتی: {step.emotion}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {/* Traditional Problem */}
-                      <div className="p-4 rounded-2xl bg-red-50/60 border border-red-200 space-y-2">
-                        <h4 className="font-bold text-xs text-red-900 flex items-center gap-1.5">
-                          <AlertTriangle className="w-4 h-4 text-red-600" />
-                          تجربه سنتی و اصطکاک وضع موجود:
-                        </h4>
-                        <p className="text-xs text-slate-700 leading-relaxed">
-                          {step.traditional}
-                        </p>
-                        <div className="pt-1 text-[11px] text-red-700 font-medium">
-                          <strong>ریشه اصطکاک:</strong> {step.friction}
+                        <div className="w-24 h-1.5 rounded-full bg-purple-100 overflow-hidden">
+                          <motion.div
+                            className="h-full w-full rounded-full bg-[#d4af37]"
+                            style={{ transformOrigin: 'right center' }}
+                            initial={false}
+                            animate={{ scaleX: viewedQuestions.length / 8 }}
+                            transition={
+                              shouldReduceMotion ? { duration: 0 } : { duration: 0.25 }
+                            }
+                          />
                         </div>
                       </div>
+                    </div>
 
-                      {/* Zibano Solution */}
-                      <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2">
-                        <h4 className="font-bold text-xs text-emerald-950 flex items-center gap-1.5">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                          راهکار تحول‌آفرین زیبانو:
-                        </h4>
-                        <p className="text-xs text-slate-800 leading-relaxed font-medium">
-                          {step.solution}
-                        </p>
+                    {/* Desktop Master-Detail Split */}
+                    <div className="hidden md:grid md:grid-cols-12 gap-5 items-start">
+                      <div className="md:col-span-5 space-y-1.5">
+                        {EIGHT_QUESTIONS_DATA.map((q) => {
+                          const isActive = q.num === activeQuestionNum;
+                          const isViewed = viewedQuestions.includes(q.num);
+                          return (
+                            <button
+                              key={q.num}
+                              type="button"
+                              onClick={() => handleSelectQuestion(q.num)}
+                              className={`w-full text-right px-3.5 py-3 rounded-xl border flex items-center gap-3 transition-all cursor-pointer ${
+                                isActive
+                                  ? 'bg-[#2a0e44] text-white border-[#2a0e44] shadow-sm'
+                                  : 'bg-[#FAF8F5] text-slate-800 border-purple-900/10 hover:bg-purple-50/70'
+                              }`}
+                            >
+                              <span
+                                className={`w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-bold shrink-0 tabular-nums ${
+                                  isActive
+                                    ? 'bg-[#d4af37] text-[#2a0e44]'
+                                    : isViewed
+                                    ? 'bg-purple-100 text-[#3b185f]'
+                                    : 'bg-white text-slate-500 border border-slate-200'
+                                }`}
+                              >
+                                {toPersianDigits(q.num)}
+                              </span>
+                              <span className="text-xs font-semibold leading-snug flex-1">
+                                {q.title}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="md:col-span-7">
+                        <AnimatePresence mode="wait">
+                          <motion.div
+                            key={activeQuestion.num}
+                            initial={
+                              shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 6 }
+                            }
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={
+                              shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -4 }
+                            }
+                            transition={{ duration: 0.18 }}
+                            className="rounded-2xl border border-purple-900/12 bg-[#FAF8F5] p-5 sm:p-6 space-y-4"
+                          >
+                            <div className="pb-3 border-b border-purple-900/10 space-y-1">
+                              <div className="text-[11px] font-bold text-[#9a7414] tabular-nums">
+                                پرسش {toPersianDigits(activeQuestion.num)} از ۸ ·{' '}
+                                {activeQuestion.takeaway}
+                              </div>
+                              <h3 className="text-base font-extrabold text-[#2a0e44]">
+                                {activeQuestion.title}
+                              </h3>
+                            </div>
+
+                            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                              {activeQuestion.summary}
+                            </p>
+
+                            {activeQuestion.bullets && activeQuestion.bullets.length > 0 && (
+                              <ul className="space-y-2 pt-1">
+                                {activeQuestion.bullets.map((b, idx) => (
+                                  <li
+                                    key={idx}
+                                    className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed"
+                                  >
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[#d4af37] mt-2 shrink-0" />
+                                    <span>{b}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+
+                            {activeQuestion.conclusion && (
+                              <div className="pt-3 border-t border-purple-900/10 text-xs font-bold text-[#3b185f]">
+                                جمع‌بندی: {activeQuestion.conclusion}
+                              </div>
+                            )}
+                          </motion.div>
+                        </AnimatePresence>
                       </div>
                     </div>
 
-                    {/* Navigation Buttons for Steps */}
-                    <div className="flex items-center justify-between pt-3 border-t border-slate-100">
-                      <button
-                        onClick={() => setActiveJourneyStep(prev => Math.max(1, prev - 1))}
-                        disabled={activeJourneyStep === 1}
-                        className="px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-200 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-slate-50 transition-colors"
-                      >
-                        گام قبلی
-                      </button>
-
-                      <div className="flex items-center gap-1">
-                        {journeyStepsData.map(s => (
+                    {/* Mobile Accordion Layout */}
+                    <div className="md:hidden space-y-2.5">
+                      {EIGHT_QUESTIONS_DATA.map((q) => {
+                        const isOpen = mobileOpenQuestion === q.num;
+                        return (
                           <div
-                            key={s.num}
-                            className={`w-2.5 h-2.5 rounded-full transition-all ${
-                              s.num === activeJourneyStep ? 'bg-[#3b185f] scale-125' : 'bg-slate-300'
+                            key={q.num}
+                            className={`rounded-2xl border transition-colors ${
+                              isOpen
+                                ? 'border-[#3b185f]/30 bg-[#FAF8F5]'
+                                : 'border-purple-900/10 bg-white'
                             }`}
-                          />
-                        ))}
-                      </div>
+                          >
+                            <button
+                              type="button"
+                              onClick={() => handleToggleMobileQuestion(q.num)}
+                              aria-expanded={isOpen}
+                              className="w-full text-right px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer"
+                            >
+                              <div className="flex items-start gap-3 min-w-0">
+                                <span
+                                  className={`w-7 h-7 rounded-xl flex items-center justify-center text-xs font-bold shrink-0 tabular-nums ${
+                                    isOpen
+                                      ? 'bg-[#2a0e44] text-[#f4d571]'
+                                      : 'bg-purple-100 text-[#3b185f]'
+                                  }`}
+                                >
+                                  {toPersianDigits(q.num)}
+                                </span>
+                                <div className="min-w-0 space-y-0.5">
+                                  <div className="text-xs font-bold text-[#2a0e44]">
+                                    {q.title}
+                                  </div>
+                                  <div className="text-[11px] text-[#9a7414] font-medium truncate">
+                                    {q.takeaway}
+                                  </div>
+                                </div>
+                              </div>
+                              <span className="shrink-0 text-slate-500">
+                                {isOpen ? (
+                                  <ChevronUp className="w-4 h-4" />
+                                ) : (
+                                  <ChevronDown className="w-4 h-4" />
+                                )}
+                              </span>
+                            </button>
 
-                      <button
-                        onClick={() => setActiveJourneyStep(prev => Math.min(6, prev + 1))}
-                        disabled={activeJourneyStep === 6}
-                        className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#3b185f] text-white disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#2b1047] transition-colors"
-                      >
-                        گام بعدی
-                      </button>
+                            <AnimatePresence initial={false}>
+                              {isOpen && (
+                                <motion.div
+                                  initial={
+                                    shouldReduceMotion
+                                      ? { opacity: 1 }
+                                      : { opacity: 0, height: 0 }
+                                  }
+                                  animate={{ opacity: 1, height: 'auto' }}
+                                  exit={
+                                    shouldReduceMotion
+                                      ? { opacity: 1 }
+                                      : { opacity: 0, height: 0 }
+                                  }
+                                  transition={{ duration: 0.2 }}
+                                  className="overflow-hidden"
+                                >
+                                  <div className="px-4 pb-4 pt-1 pr-14 space-y-2.5 text-xs text-slate-700 leading-relaxed">
+                                    <p>{q.summary}</p>
+                                    {q.bullets && q.bullets.length > 0 && (
+                                      <ul className="space-y-1.5">
+                                        {q.bullets.map((b, idx) => (
+                                          <li
+                                            key={idx}
+                                            className="flex items-start gap-2 text-xs text-slate-600"
+                                          >
+                                            <span className="w-1.5 h-1.5 rounded-full bg-[#d4af37] mt-1.5 shrink-0" />
+                                            <span>{b}</span>
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    )}
+                                    {q.conclusion && (
+                                      <div className="pt-1 text-xs font-semibold text-[#3b185f]">
+                                        جمع‌بندی: {q.conclusion}
+                                      </div>
+                                    )}
+                                  </div>
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
-                );
-              })()}
+                )}
 
-              <div className="p-4 rounded-2xl bg-purple-50 border border-purple-200">
-                <h4 className="font-bold text-[#3b185f] text-xs">نقش تحول‌آفرین زیبانو در سفر کاربر:</h4>
-                <p className="text-xs text-slate-700 leading-relaxed mt-1">
-                  زیبانو با یکپارچه‌سازی جستجو، محاسبه فاصله، شبیه‌ساز قبل از عمل، شفافیت کامل قیمت‌ها و پوشش خدمات در محل، این مسیر پرفراز و نشیب سنتی را به یک تجربه کوتاه، مدرن و تضمین‌شده تبدیل کرده است.
-                </p>
-              </div>
+                {/* SECTION 3: CLASSIFICATION & BOUNDARIES */}
+                {activeSection === 'classification' && <IdeaClassificationFlow />}
+
+                {/* SECTION 4: TIME & COST COMPARISON */}
+                {activeSection === 'time-cost' && <TimeCostComparisonChart />}
+
+                {/* SECTION 5: FIELD INTERVIEWS (FILTERABLE + STEPPING + EXPANDABLE INSIGHT) */}
+                {activeSection === 'validation' && (
+                  <div className="space-y-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-purple-900/10">
+                      <p className="text-xs text-slate-600">
+                        یافته‌های ۵ مصاحبه اولیه (۳ مشتری و ۲ آرایشگر) پیش از طراحی نسخه عملیاتی:
+                      </p>
+
+                      <div
+                        role="tablist"
+                        aria-label="فیلتر مصاحبه‌شوندگان"
+                        className="inline-flex items-center p-1 rounded-xl bg-purple-50 border border-purple-900/10"
+                      >
+                        {(
+                          [
+                            { id: 'all', label: 'همه (۵)' },
+                            { id: 'customer', label: 'مشتریان (۳)' },
+                            { id: 'barber', label: 'آرایشگران (۲)' }
+                          ] as const
+                        ).map((tab) => {
+                          const active = interviewFilter === tab.id;
+                          return (
+                            <button
+                              key={tab.id}
+                              type="button"
+                              role="tab"
+                              aria-selected={active}
+                              onClick={() => handleFilterInterviews(tab.id)}
+                              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                                active
+                                  ? 'bg-[#2a0e44] text-white shadow-sm'
+                                  : 'text-slate-600 hover:text-[#2a0e44]'
+                              }`}
+                            >
+                              {tab.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Active Interview Spotlight with Prev/Next Stepping & Expandable Detail */}
+                    {activeInterview && (
+                      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                        {/* Compact Selector List */}
+                        <div className="lg:col-span-5 space-y-2">
+                          {filteredInterviews.map((rec) => {
+                            const isSelected = rec.id === activeInterview.id;
+                            const isBarber = rec.role === 'barber';
+                            return (
+                              <button
+                                key={rec.id}
+                                type="button"
+                                onClick={() => setSelectedInterviewId(rec.id)}
+                                className={`w-full text-right rounded-2xl p-3.5 border transition-all space-y-1 cursor-pointer ${
+                                  isSelected
+                                    ? 'bg-[#2a0e44] text-white border-[#2a0e44] shadow-sm'
+                                    : 'bg-[#FAF8F5] text-slate-800 border-purple-900/10 hover:bg-purple-50/70'
+                                }`}
+                              >
+                                <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
+                                  <span
+                                    className={
+                                      isSelected
+                                        ? 'text-[#f4d571]'
+                                        : isBarber
+                                        ? 'text-[#9a7414]'
+                                        : 'text-[#3b185f]'
+                                    }
+                                  >
+                                    {rec.speaker}
+                                  </span>
+                                </div>
+                                <div
+                                  className={`text-xs font-semibold ${
+                                    isSelected ? 'text-white' : 'text-slate-700'
+                                  }`}
+                                >
+                                  {rec.needTag}
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {/* Spotlight Quote & Expandable Analytical Note */}
+                        <div className="lg:col-span-7">
+                          <AnimatePresence mode="wait">
+                            <motion.div
+                              key={activeInterview.id}
+                              initial={
+                                shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 6 }
+                              }
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={
+                                shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -4 }
+                              }
+                              transition={{ duration: 0.18 }}
+                              className="rounded-2xl border border-purple-900/12 bg-[#FAF8F5] p-5 sm:p-6 space-y-4"
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-purple-900/10">
+                                <div className="space-y-0.5">
+                                  <div className="text-xs font-bold text-[#3b185f]">
+                                    {activeInterview.speaker}
+                                  </div>
+                                  <div className="text-[11px] font-medium text-[#9a7414]">
+                                    محور اصلی: {activeInterview.needTag}
+                                  </div>
+                                </div>
+
+                                <div className="flex items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={handlePrevInterview}
+                                    disabled={activeInterviewIndex === 0}
+                                    aria-label="مصاحبه قبلی"
+                                    className="p-2 rounded-xl border border-purple-900/15 bg-white text-[#2a0e44] hover:bg-purple-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                                  >
+                                    <ChevronRight className="w-4 h-4" />
+                                  </button>
+                                  <span className="text-[11px] font-bold text-slate-600 px-1.5 tabular-nums">
+                                    {toPersianDigits(activeInterviewIndex + 1)}/
+                                    {toPersianDigits(filteredInterviews.length)}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={handleNextInterview}
+                                    disabled={
+                                      activeInterviewIndex === filteredInterviews.length - 1
+                                    }
+                                    aria-label="مصاحبه بعدی"
+                                    className="p-2 rounded-xl border border-purple-900/15 bg-white text-[#2a0e44] hover:bg-purple-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                                  >
+                                    <ChevronLeft className="w-4 h-4" />
+                                  </button>
+                                </div>
+                              </div>
+
+                              <blockquote className="text-xs sm:text-sm text-slate-800 leading-relaxed flex items-start gap-2.5 bg-white rounded-xl p-4 border border-purple-900/10">
+                                <Quote className="w-4 h-4 text-[#d4af37] shrink-0 mt-1" />
+                                <span>{activeInterview.quote}</span>
+                              </blockquote>
+
+                              {/* Expandable Supplementary Insight */}
+                              <div className="pt-1">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setExpandedInterviewNote((prev) => !prev)
+                                  }
+                                  aria-expanded={expandedInterviewNote}
+                                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#3b185f] hover:text-[#2a0e44] cursor-pointer"
+                                >
+                                  <span>نتیجه تحلیلی مصاحبه</span>
+                                  {expandedInterviewNote ? (
+                                    <ChevronUp className="w-3.5 h-3.5" />
+                                  ) : (
+                                    <ChevronDown className="w-3.5 h-3.5" />
+                                  )}
+                                </button>
+
+                                <AnimatePresence initial={false}>
+                                  {expandedInterviewNote && (
+                                    <motion.div
+                                      initial={
+                                        shouldReduceMotion
+                                          ? { opacity: 1 }
+                                          : { opacity: 0, height: 0 }
+                                      }
+                                      animate={{ opacity: 1, height: 'auto' }}
+                                      exit={
+                                        shouldReduceMotion
+                                          ? { opacity: 1 }
+                                          : { opacity: 0, height: 0 }
+                                      }
+                                      transition={{ duration: 0.18 }}
+                                      className="overflow-hidden"
+                                    >
+                                      <p className="mt-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                        {activeInterview.keyInsight}
+                                      </p>
+                                    </motion.div>
+                                  )}
+                                </AnimatePresence>
+                              </div>
+                            </motion.div>
+                          </AnimatePresence>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* SECTION 6: CUSTOMER JOURNEY 3D CURVED ROAD */}
+                {activeSection === 'journey' && <CustomerJourneyRoad />}
+
+                {/* SECTION 7: ROADMAP TIMELINE */}
+                {activeSection === 'roadmap' && (
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    {/* Vertical Milestone Timeline */}
+                    <div className="lg:col-span-7 relative pr-4 space-y-3">
+                      <div
+                        className="absolute right-[19px] top-4 bottom-4 w-[2px] bg-purple-100"
+                        aria-hidden="true"
+                      />
+                      {ROADMAP_ITEMS.map((item) => {
+                        const isSelected = item.id === selectedMilestoneId;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => setSelectedMilestoneId(item.id)}
+                            className="relative w-full text-right flex items-start gap-4 group cursor-pointer"
+                          >
+                            <span
+                              className={`relative z-10 w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 mt-1 transition-all tabular-nums border-2 ${
+                                isSelected
+                                  ? 'bg-[#2a0e44] text-[#f4d571] border-[#d4af37] scale-110 shadow-sm'
+                                  : 'bg-white text-[#3b185f] border-purple-200 group-hover:border-[#3b185f]'
+                              }`}
+                            >
+                              {item.num}
+                            </span>
+
+                            <div
+                              className={`flex-1 rounded-2xl p-4 border transition-all space-y-1 ${
+                                isSelected
+                                  ? 'bg-[#2a0e44] text-white border-[#2a0e44] shadow-sm'
+                                  : 'bg-[#FAF8F5] text-slate-800 border-purple-900/10 hover:border-[#3b185f]/35'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between text-[11px] font-bold">
+                                <span
+                                  className={
+                                    isSelected ? 'text-[#f4d571]' : 'text-[#9a7414]'
+                                  }
+                                >
+                                  {item.phase}
+                                </span>
+                                <span
+                                  className={
+                                    isSelected ? 'text-purple-200' : 'text-slate-400'
+                                  }
+                                >
+                                  برنامه آتی
+                                </span>
+                              </div>
+                              <h4
+                                className={`text-xs sm:text-sm font-bold leading-snug ${
+                                  isSelected ? 'text-white' : 'text-[#2a0e44]'
+                                }`}
+                              >
+                                {item.title}
+                              </h4>
+                              <p
+                                className={`text-[11px] leading-relaxed ${
+                                  isSelected ? 'text-purple-100/85' : 'text-slate-600'
+                                }`}
+                              >
+                                {item.summary}
+                              </p>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Milestone Detail Inspector */}
+                    <div className="lg:col-span-5 space-y-4">
+                      <AnimatePresence mode="wait">
+                        <motion.div
+                          key={activeMilestone.id}
+                          initial={
+                            shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 6 }
+                          }
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={
+                            shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -4 }
+                          }
+                          transition={{ duration: 0.18 }}
+                          className="rounded-2xl border border-purple-900/12 bg-white p-5 space-y-4"
+                        >
+                          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#9a7414]">
+                              <Flag className="w-3.5 h-3.5" />
+                              <span>{activeMilestone.phase}</span>
+                            </span>
+                            <span className="text-[11px] font-medium text-slate-500">
+                              در برنامه توسعه آتی
+                            </span>
+                          </div>
+
+                          <div className="space-y-2">
+                            <h4 className="text-base font-extrabold text-[#2a0e44]">
+                              {activeMilestone.num}. {activeMilestone.title}
+                            </h4>
+                            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                              {activeMilestone.scopeDetail}
+                            </p>
+                          </div>
+                        </motion.div>
+                      </AnimatePresence>
+
+                      <div className="rounded-2xl bg-amber-50/90 border border-amber-200/80 p-4 text-xs text-amber-950 leading-relaxed">
+                        <strong className="text-[#2a0e44]">چشم‌انداز زیبانو:</strong>{' '}
+                        تبدیل شدن به مرجع معتبر ارزیابی کیفیت، شفافیت قیمت و نوبت‌دهی خدمات مراقبت و زیبایی؛ همراه با آزمایش واقعی جریان اصلی از طریق نسخه عملیاتی فعلی (MVP).
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </motion.div>
+            </AnimatePresence>
+
+            {/* Footer Section Navigation */}
+            <div className="pt-5 border-t border-purple-900/10 flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={handlePrevSection}
+                disabled={activeIndex === 0}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-purple-900/15 bg-white text-[#2a0e44] hover:bg-purple-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <ChevronRight className="w-4 h-4" />
+                <span>بخش قبلی</span>
+              </button>
+
+              {activeIndex < DOSSIER_SECTIONS.length - 1 ? (
+                <button
+                  type="button"
+                  onClick={handleNextSection}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#2a0e44] text-white hover:bg-[#3b185f] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <span>بخش بعدی: {DOSSIER_SECTIONS[activeIndex + 1].shortTitle}</span>
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onGoToMVP}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-[#d4af37] text-[#2a0e44] hover:bg-[#e1be4c] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <span>آزمایش جریان عملیاتی در MVP</span>
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+              )}
             </div>
-          )}
-
-          {/* Section 8: Future Roadmap */}
-          {activeSection === 'roadmap' && (
-            <div className="space-y-6">
-              <div className="border-b border-slate-100 pb-4">
-                <span className="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md">بخش هشتم</span>
-                <h2 className="text-2xl font-black text-slate-900 mt-2">
-                  جایگاه بخش‌های تکمیلی در نقشه راه توسعه (Roadmap)
-                </h2>
-              </div>
-
-              <div className="space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                <p>
-                  در مسیر رشد و مقیاس‌پذیری زیبانو، قابلیت‌های آینده‌نگرانه زیر در نقشه راه جانمایی شده‌اند:
-                </p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
-                    <span className="font-bold text-[#3b185f] text-xs block">۱. بوم مدل کسب‌وکار (BMC) و تنوع درآمدی:</span>
-                    <p className="text-[11px] text-slate-500">توسعه مدل‌های اعتباری سالن‌داران، اشتراک‌های VIP و پکیج‌های تبلیغاتی محلی.</p>
-                  </div>
-
-                  <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
-                    <span className="font-bold text-[#3b185f] text-xs block">۲. تحلیل داده‌محور ترندهای بازار:</span>
-                    <p className="text-[11px] text-slate-500">پایش پرطرفدارترین خدمات زیبایی در هر فصل و ارائه بینش‌های تجاری به سالن‌داران.</p>
-                  </div>
-
-                  <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
-                    <span className="font-bold text-[#3b185f] text-xs block">۳. پرسونای تخصصی مشتریان:</span>
-                    <p className="text-[11px] text-slate-500">تفکیک الگوهای رفتاری خدمات روزمره در برابر رویدادهای خاص (عروسی، مهمانی و گریم).</p>
-                  </div>
-
-                  <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
-                    <span className="font-bold text-[#3b185f] text-xs block">۴. نقشه حضور دیجیتال و سئو محلی:</span>
-                    <p className="text-[11px] text-slate-500">معرفی سالن‌ها در صفحات اختصاصی با ایندکس محلی برای جذب ورودی از موتورهای جستجو.</p>
-                  </div>
-
-                  <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
-                    <span className="font-bold text-[#3b185f] text-xs block">۵. هوش مصنوعی شبیه‌ساز زنده:</span>
-                    <p className="text-[11px] text-slate-500">ارتقای ماژول شبیه‌ساز زیبایی به پردازش بلادرنگ رنگ مو و لایت سه‌بعدی روی ویدیو.</p>
-                  </div>
-
-                  <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
-                    <span className="font-bold text-[#3b185f] text-xs block">۶. سند اعتماد و بیمه خدمات در منزل:</span>
-                    <p className="text-[11px] text-slate-500">پوشش تضمین کیفیت و بیمه حوادث برای خدمات ارائه‌شده در محل سکونت مشتریان.</p>
-                  </div>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 font-medium">
-                  <strong>چشم‌انداز زیبانو:</strong> هدف نهایی پلتفرم، تبدیل شدن به معتبرترین مرجع ارزیابی کیفیت، قیمت‌گذاری شفاف و نوبت‌دهی خدمات مراقبت و زیبایی در سراسر کشور است.
-                </div>
-              </div>
-            </div>
-          )}
+          </div>
         </main>
       </div>
     </div>
