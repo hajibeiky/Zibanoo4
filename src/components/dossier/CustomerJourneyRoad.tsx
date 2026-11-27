@@ -74,20 +74,20 @@ export const CustomerJourneyRoad: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Top Progress Strip & Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-purple-900/10">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#EAE4F2]">
         <div className="space-y-2 flex-1">
           <div className="flex items-center justify-between sm:justify-start gap-3">
-            <span className="text-xs font-bold tracking-tight text-[#3b185f] tabular-nums">
+            <span className="text-xs font-bold tracking-tight text-[#472C70] tabular-nums">
               ایستگاه {toPersianNum(activeNum)} از ۶
             </span>
-            <span className="text-[11px] text-slate-400" aria-hidden="true">·</span>
-            <span className="text-xs font-medium text-slate-600">
+            <span className="text-[11px] text-[#A096B3]" aria-hidden="true">·</span>
+            <span className="text-xs font-medium text-[#4E4660]">
               {activeStage.shortTitle}
             </span>
           </div>
-          <div className="w-full max-w-md h-2 rounded-full bg-purple-100/80 overflow-hidden">
+          <div className="w-full max-w-md h-2 rounded-full bg-[#EAE4F2] overflow-hidden">
             <motion.div
-              className="h-full w-full rounded-full bg-gradient-to-l from-[#3b185f] via-[#5b2a86] to-[#d4af37]"
+              className="h-full w-full rounded-full bg-gradient-to-l from-[#472C70] via-[#5A3E8C] to-[#C8A262]"
               style={{ transformOrigin: 'right center' }}
               initial={false}
               animate={{ scaleX: progressScale }}
@@ -105,7 +105,7 @@ export const CustomerJourneyRoad: React.FC = () => {
             type="button"
             onClick={handlePrev}
             disabled={activeNum === 1}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-purple-900/15 bg-white text-[#2a0e44] hover:bg-purple-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-[#D8CCEC] bg-white text-[#472C70] hover:bg-[#F3EEF9] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
           >
             <ChevronRight className="w-4 h-4" />
             <span>مرحله قبل</span>
@@ -114,7 +114,7 @@ export const CustomerJourneyRoad: React.FC = () => {
             type="button"
             onClick={handleNext}
             disabled={activeNum === 6}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#2a0e44] text-white hover:bg-[#3b185f] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#472C70] text-white hover:bg-[#5A3E8C] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
           >
             <span>مرحله بعد</span>
             <ChevronLeft className="w-4 h-4" />
@@ -129,12 +129,12 @@ export const CustomerJourneyRoad: React.FC = () => {
           initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35 }}
-          className="lg:col-span-6 relative rounded-2xl border border-purple-900/10 bg-gradient-to-b from-[#f6f1fc] via-[#FAF8F5] to-[#f1e9fa] p-3 sm:p-5 overflow-hidden"
+          className="lg:col-span-6 relative rounded-2xl border border-[#EAE4F2] bg-gradient-to-b from-[#F3EEF9] via-[#FAF8FB] to-[#EAF1F9] p-3 sm:p-5 overflow-hidden"
         >
           {/* Direction Hint */}
-          <div className="flex items-center justify-between text-[11px] text-slate-500 mb-2 px-1">
-            <span className="inline-flex items-center gap-1.5 font-medium text-[#3b185f]">
-              <Compass className="w-3.5 h-3.5 text-[#b58d1e]" />
+          <div className="flex items-center justify-between text-[11px] text-[#645B75] mb-2 px-1">
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#472C70]">
+              <Compass className="w-3.5 h-3.5 text-[#9C7840]" />
               <span>مسیر صعودی از پایین به بالا</span>
             </span>
             <span>روی هر ایستگاه کلیک کنید</span>
@@ -147,7 +147,7 @@ export const CustomerJourneyRoad: React.FC = () => {
               className="pointer-events-none absolute top-[6%] left-1/2 -translate-x-1/2 w-32 h-20 rounded-full blur-2xl opacity-45"
               style={{
                 background:
-                  'radial-gradient(circle, rgba(212,175,55,0.45) 0%, rgba(59,24,95,0) 75%)'
+                  'radial-gradient(circle, rgba(200,162,98,0.45) 0%, rgba(71,44,112,0) 75%)'
               }}
             />
 
@@ -158,46 +158,46 @@ export const CustomerJourneyRoad: React.FC = () => {
             >
               <defs>
                 <linearGradient id="zibanoRoadSurface" x1="0%" y1="100%" x2="0%" y2="0%">
-                  <stop offset="0%" stopColor="#220938" />
-                  <stop offset="50%" stopColor="#351557" />
-                  <stop offset="100%" stopColor="#461e70" />
+                  <stop offset="0%" stopColor="#39225C" />
+                  <stop offset="50%" stopColor="#472C70" />
+                  <stop offset="100%" stopColor="#5A3E8C" />
                 </linearGradient>
                 <linearGradient id="zibanoRoadGlow" x1="0%" y1="100%" x2="0%" y2="0%">
-                  <stop offset="0%" stopColor="#d4af37" />
-                  <stop offset="100%" stopColor="#f4d571" />
+                  <stop offset="0%" stopColor="#C8A262" />
+                  <stop offset="100%" stopColor="#E7D8B9" />
                 </linearGradient>
                 <filter id="roadShadow" x="-15%" y="-10%" width="130%" height="125%">
                   <feDropShadow
                     dx="0"
                     dy="10"
                     stdDeviation="7"
-                    floodColor="#1d0930"
-                    floodOpacity="0.22"
+                    floodColor="#39225C"
+                    floodOpacity="0.18"
                   />
                 </filter>
               </defs>
 
               {/* Start / Finish Subtle 3D Pedestals */}
-              <ellipse cx="230" cy="618" rx="46" ry="12" fill="#2a0e44" opacity="0.16" />
-              <ellipse cx="230" cy="44" rx="48" ry="13" fill="#d4af37" opacity="0.24" />
+              <ellipse cx="230" cy="618" rx="46" ry="12" fill="#472C70" opacity="0.15" />
+              <ellipse cx="230" cy="44" rx="48" ry="13" fill="#C8A262" opacity="0.24" />
 
               {/* 3D Extruded Road Curb / Depth Layer */}
               <path
                 d={ROAD_PATH}
                 fill="none"
-                stroke="#180629"
+                stroke="#39225C"
                 strokeWidth="48"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 transform="translate(0, 7)"
-                opacity="0.34"
+                opacity="0.18"
               />
 
               {/* Outer Road Shoulder */}
               <motion.path
                 d={ROAD_PATH}
                 fill="none"
-                stroke="#e9dff5"
+                stroke="#EAE4F2"
                 strokeWidth="46"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -224,8 +224,8 @@ export const CustomerJourneyRoad: React.FC = () => {
               <path
                 d={ROAD_PATH}
                 fill="none"
-                stroke="#d4af37"
-                strokeOpacity="0.45"
+                stroke="#C8A262"
+                strokeOpacity="0.5"
                 strokeWidth="2.5"
                 strokeDasharray="8 10"
                 strokeLinecap="round"
@@ -265,7 +265,7 @@ export const CustomerJourneyRoad: React.FC = () => {
                 }
               >
                 {/* Ground Shadow */}
-                <ellipse cx="0" cy="24" rx="14" ry="5" fill="#140524" opacity="0.36" />
+                <ellipse cx="0" cy="24" rx="14" ry="5" fill="#39225C" opacity="0.22" />
 
                 {/* Arrival Highlight Ring (one-shot settle on station arrival) */}
                 {!shouldReduceMotion && (
@@ -275,7 +275,7 @@ export const CustomerJourneyRoad: React.FC = () => {
                     cy="0"
                     r="23"
                     fill="none"
-                    stroke="#d4af37"
+                    stroke="#C8A262"
                     strokeWidth="2"
                     initial={{ scale: 0.82, opacity: 0.9 }}
                     animate={{ scale: 1.24, opacity: 0.28 }}
@@ -287,15 +287,15 @@ export const CustomerJourneyRoad: React.FC = () => {
                 <g transform="translate(0, -28)">
                   <path
                     d="M 0 18 C -9 7, -14 -2, -14 -9 C -14 -17, -8 -23, 0 -23 C 8 -23, 14 -17, 14 -9 C 14 -2, 9 7, 0 18 Z"
-                    fill="#d4af37"
-                    stroke="#2a0e44"
+                    fill="#E7D8B9"
+                    stroke="#472C70"
                     strokeWidth="2.5"
                   />
-                  <circle cx="0" cy="-11" r="4.5" fill="#2a0e44" />
+                  <circle cx="0" cy="-11" r="4.5" fill="#472C70" />
                   <path
                     d="M -6 -2 C -5 -6, 5 -6, 6 -2"
                     fill="none"
-                    stroke="#2a0e44"
+                    stroke="#472C70"
                     strokeWidth="2.2"
                     strokeLinecap="round"
                   />
@@ -338,20 +338,20 @@ export const CustomerJourneyRoad: React.FC = () => {
                     onClick={() => setActiveNum(anchor.num)}
                     aria-label={stage.fullTitle}
                     aria-current={isActive ? 'step' : undefined}
-                    className={`group relative w-11 h-11 rounded-full flex items-center justify-center transition-transform duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37] focus-visible:ring-offset-2 ${
+                    className={`group relative w-11 h-11 rounded-full flex items-center justify-center transition-transform duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A262] focus-visible:ring-offset-2 ${
                       isActive
-                        ? 'bg-[#d4af37] text-[#2a0e44] shadow-lg ring-4 ring-[#2a0e44]/25 scale-110'
+                        ? 'bg-[#E7D8B9] text-[#241C33] shadow-lg ring-4 ring-[#472C70]/25 scale-110'
                         : isPassed
-                        ? 'bg-[#461e70] text-[#f5da82] border-2 border-[#d4af37] hover:scale-105'
-                        : 'bg-white text-[#2a0e44] border-2 border-[#3b185f]/50 shadow-sm hover:border-[#d4af37] hover:scale-105'
+                        ? 'bg-[#5A3E8C] text-[#E7D8B9] border-2 border-[#C8A262] hover:scale-105'
+                        : 'bg-white text-[#472C70] border-2 border-[#5A3E8C]/45 shadow-sm hover:border-[#C8A262] hover:scale-105'
                     }`}
                   >
                     <IconComponent className="w-4 h-4" />
                     <span
                       className={`absolute -bottom-1.5 -right-1 w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center tabular-nums border ${
                         isActive
-                          ? 'bg-[#2a0e44] text-white border-[#d4af37]'
-                          : 'bg-[#FAF8F5] text-[#2a0e44] border-purple-900/20'
+                          ? 'bg-[#472C70] text-white border-[#C8A262]'
+                          : 'bg-[#FAF8FB] text-[#241C33] border-[#D8CCEC]'
                       }`}
                     >
                       {toPersianNum(anchor.num)}
@@ -361,10 +361,10 @@ export const CustomerJourneyRoad: React.FC = () => {
                     <span
                       className={`hidden sm:flex items-center gap-1.5 whitespace-nowrap absolute top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all border ${labelPositionClass} ${
                         isActive
-                          ? 'bg-[#2a0e44] text-white border-[#2a0e44] shadow-md'
+                          ? 'bg-[#472C70] text-white border-[#472C70] shadow-md'
                           : isPassed
-                          ? 'bg-white/95 text-[#3b185f] border-purple-900/15'
-                          : 'bg-white/90 text-slate-700 border-slate-200/90 group-hover:border-[#3b185f]/40'
+                          ? 'bg-white/95 text-[#472C70] border-[#D8CCEC]'
+                          : 'bg-white/90 text-[#241C33] border-[#EAE4F2] group-hover:border-[#5A3E8C]/40'
                       }`}
                     >
                       <span>{stage.shortTitle}</span>
@@ -375,10 +375,10 @@ export const CustomerJourneyRoad: React.FC = () => {
             })}
 
             {/* Start / End Anchor Labels */}
-            <div className="absolute bottom-[1%] left-1/2 -translate-x-1/2 text-[10px] font-bold text-[#3b185f] bg-white/95 px-2.5 py-0.5 rounded-full border border-purple-900/15 whitespace-nowrap">
+            <div className="absolute bottom-[1%] left-1/2 -translate-x-1/2 text-[10px] font-bold text-[#472C70] bg-white/95 px-2.5 py-0.5 rounded-full border border-[#D8CCEC] whitespace-nowrap">
               نقطه شروع · احساس نیاز
             </div>
-            <div className="absolute top-[1%] left-1/2 -translate-x-1/2 text-[10px] font-bold text-[#2a0e44] bg-[#f7e7b4] px-2.5 py-0.5 rounded-full border border-[#d4af37]/60 whitespace-nowrap">
+            <div className="absolute top-[1%] left-1/2 -translate-x-1/2 text-[10px] font-bold text-[#241C33] bg-[#F7F1E5] px-2.5 py-0.5 rounded-full border border-[#C8A262]/60 whitespace-nowrap">
               مقصد نهایی · تجربه ماندگار
             </div>
           </div>
@@ -394,8 +394,8 @@ export const CustomerJourneyRoad: React.FC = () => {
                   onClick={() => setActiveNum(stage.num)}
                   className={`px-2.5 py-2 rounded-lg text-[11px] font-semibold text-right truncate border transition-colors cursor-pointer ${
                     isActive
-                      ? 'bg-[#2a0e44] text-white border-[#2a0e44]'
-                      : 'bg-white text-slate-700 border-purple-900/10'
+                      ? 'bg-[#472C70] text-white border-[#472C70]'
+                      : 'bg-white text-[#241C33] border-[#EAE4F2]'
                   }`}
                 >
                   {toPersianNum(stage.num)}. {stage.shortTitle}
@@ -414,53 +414,53 @@ export const CustomerJourneyRoad: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -8 }}
               transition={{ duration: 0.2 }}
-              className="rounded-2xl border border-purple-900/12 bg-white p-5 sm:p-6 space-y-5"
+              className="rounded-2xl border border-[#EAE4F2] bg-white p-5 sm:p-6 space-y-5"
             >
               {/* Header */}
-              <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
+              <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#EAE4F2]">
                 <div className="space-y-1">
-                  <div className="text-[11px] font-semibold text-[#9a7414] tabular-nums">
+                  <div className="text-[11px] font-semibold text-[#9C7840] tabular-nums">
                     ایستگاه {toPersianNum(activeStage.num)} در سفر کاربر
                   </div>
-                  <h4 className="text-lg font-extrabold text-[#2a0e44]">
+                  <h4 className="text-lg font-extrabold text-[#241C33]">
                     {activeStage.fullTitle}
                   </h4>
                 </div>
 
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3b185f]">
-                  <ArrowUpLeft className="w-3.5 h-3.5 text-[#b58d1e]" />
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#472C70]">
+                  <ArrowUpLeft className="w-3.5 h-3.5 text-[#9C7840]" />
                   <span>{activeStage.emotionShift}</span>
                 </div>
               </div>
 
               {/* Structured Three-Layer Breakdown (clean surface dividers, no nested card bloat) */}
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-[#EAE4F2]">
                 <div className="pb-4 space-y-1.5">
-                  <div className="text-xs font-bold text-slate-800">
+                  <div className="text-xs font-bold text-[#241C33]">
                     وضعیت سنتی و نیاز کاربر
                   </div>
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#4E4660] leading-relaxed">
                     {activeStage.traditionalState}
                   </p>
                 </div>
 
                 <div className="py-4 space-y-1.5">
-                  <div className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-800">
-                    <AlertCircle className="w-3.5 h-3.5 text-rose-600" />
+                  <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#9E4456]">
+                    <AlertCircle className="w-3.5 h-3.5 text-[#B76E79]" />
                     <span>اصطکاک اصلی</span>
                   </div>
-                  <p className="text-xs sm:text-sm text-rose-950/85 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#7A3544] leading-relaxed">
                     {activeStage.friction}
                   </p>
                 </div>
 
                 <div className="pt-4">
-                  <div className="rounded-xl bg-gradient-to-l from-[#2a0e44] to-[#3b185f] text-white p-4 space-y-1.5">
-                    <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#f4d571]">
+                  <div className="rounded-xl bg-gradient-to-l from-[#472C70] to-[#2E3573] text-white p-4 space-y-1.5">
+                    <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#E7D8B9]">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       <span>پاسخ زیبانو در این ایستگاه</span>
                     </div>
-                    <p className="text-xs sm:text-sm text-purple-50/95 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[#F3EEF9] leading-relaxed">
                       {activeStage.zibanoSolution}
                     </p>
                   </div>
@@ -468,7 +468,7 @@ export const CustomerJourneyRoad: React.FC = () => {
               </div>
 
               {/* Quick Jump Step Dots */}
-              <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+              <div className="pt-2 border-t border-[#EAE4F2] flex items-center justify-between text-xs text-[#645B75]">
                 <span>انتخاب مستقیم ایستگاه:</span>
                 <div className="flex items-center gap-1.5">
                   {JOURNEY_STAGES_DATA.map((s) => (
@@ -479,10 +479,10 @@ export const CustomerJourneyRoad: React.FC = () => {
                       aria-label={`ایستگاه ${s.num}`}
                       className={`h-2.5 rounded-full transition-all cursor-pointer ${
                         s.num === activeNum
-                          ? 'w-7 bg-[#2a0e44]'
+                          ? 'w-7 bg-[#472C70]'
                           : s.num < activeNum
-                          ? 'w-2.5 bg-[#d4af37]'
-                          : 'w-2.5 bg-slate-200 hover:bg-purple-200'
+                          ? 'w-2.5 bg-[#C8A262]'
+                          : 'w-2.5 bg-[#EAE4F2] hover:bg-[#D8CCEC]'
                       }`}
                     />
                   ))}

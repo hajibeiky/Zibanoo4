@@ -1,20 +1,14 @@
 import React, { useState } from 'react';
 import { BookingRequest, Salon } from '../../types';
-import { 
-  Calendar, 
-  Clock, 
-  User, 
-  Phone, 
-  MapPin, 
-  CheckCircle, 
-  XCircle, 
-  Ban, 
-  ChevronRight, 
-  ChevronLeft, 
-  Home, 
-  Check, 
-  X,
-  AlertCircle
+import {
+  Calendar,
+  Clock,
+  CheckCircle,
+  ChevronRight,
+  ChevronLeft,
+  Home,
+  Check,
+  X
 } from 'lucide-react';
 import { TIME_SLOTS } from '../../data/mockData';
 
@@ -31,24 +25,26 @@ export const BarberCalendarView: React.FC<BarberCalendarViewProps> = ({
   onUpdateBookingStatus,
   onToggleBlockSlot
 }) => {
-  // Current calendar month view (Jalali-friendly representation / Gregorian date mapping)
   const today = new Date();
   const [currentYear, setCurrentYear] = useState<number>(today.getFullYear());
-  const [currentMonth, setCurrentMonth] = useState<number>(today.getMonth()); // 0-11
-
-  // Selected date string YYYY-MM-DD
+  const [currentMonth, setCurrentMonth] = useState<number>(today.getMonth());
   const [selectedDate, setSelectedDate] = useState<string>(today.toISOString().split('T')[0]);
 
-  // Days in current month calculation
   const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-  const firstDayWeekIndex = new Date(currentYear, currentMonth, 1).getDay(); // 0 is Sunday, 6 is Saturday
 
-  // Persian month names for title display
   const monthNames = [
-    'ژانویه / دی', 'فوریه / بهمن', 'مارس / اسفند',
-    'آوریل / فروردین', 'مه / اردیبهشت', 'ژوئن / خرداد',
-    'ژوئیه / تیر', 'اوت / مرداد', 'سپتامبر / شهریور',
-    'اکتبر / مهر', 'نوامبر / آبان', 'دسامبر / آذر'
+    'ژانویه / دی',
+    'فوریه / بهمن',
+    'مارس / اسفند',
+    'آوریل / فروردین',
+    'مه / اردیبهشت',
+    'ژوئن / خرداد',
+    'ژوئیه / تیر',
+    'اوت / مرداد',
+    'سپتامبر / شهریور',
+    'اکتبر / مهر',
+    'نوامبر / آبان',
+    'دسامبر / آذر'
   ];
 
   const handlePrevMonth = () => {
@@ -69,71 +65,72 @@ export const BarberCalendarView: React.FC<BarberCalendarViewProps> = ({
     }
   };
 
-  // Generate date string YYYY-MM-DD for a day in current month
   const formatDateString = (day: number) => {
     const m = String(currentMonth + 1).padStart(2, '0');
     const d = String(day).padStart(2, '0');
     return `${currentYear}-${m}-${d}`;
   };
 
-  // Bookings for selected date sorted by time slot
   const selectedDayBookings = bookings
     .filter(b => b.salonId === salon.id && b.date === selectedDate)
     .sort((a, b) => a.timeSlot.localeCompare(b.timeSlot));
 
-  // Count bookings for a specific date
   const getBookingsCountForDate = (dateStr: string) => {
-    return bookings.filter(b => b.salonId === salon.id && b.date === dateStr && b.status !== 'cancelled' && b.status !== 'rejected').length;
+    return bookings.filter(
+      b =>
+        b.salonId === salon.id &&
+        b.date === dateStr &&
+        b.status !== 'cancelled' &&
+        b.status !== 'rejected'
+    ).length;
   };
 
   return (
     <div className="space-y-6 text-xs">
       {/* Calendar Header Notice */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-purple-50 p-4 rounded-2xl border border-purple-200">
-        <div className="flex items-center gap-2">
-          <Calendar className="w-5 h-5 text-[#3b185f]" />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#EAF0F9] p-4 rounded-2xl border border-[#D3E0F2]">
+        <div className="flex items-center gap-2.5">
+          <Calendar className="w-5 h-5 text-[#2E3573] shrink-0" />
           <div>
-            <h3 className="font-extrabold text-sm text-[#2a0e44]">تقویم جامع مدیریت نوبت‌های سالن</h3>
-            <p className="text-[11px] text-slate-600 mt-0.5">
+            <h3 className="font-extrabold text-sm text-[#241C33]">تقویم جامع مدیریت نوبت‌های سالن</h3>
+            <p className="text-[11px] text-[#4E4660] mt-0.5">
               مشاهده نوبت‌های روزانه، سانس‌های آزاد، هماهنگی اعزام به محل و تعیین سانس‌های غیرقابل رزرو
             </p>
           </div>
         </div>
 
-        <div className="text-[11px] font-bold text-[#3b185f] bg-white px-3 py-1.5 rounded-xl border border-purple-200 shadow-xs self-start sm:self-auto">
+        <div className="text-[11px] font-bold text-[#2E3573] bg-white px-3 py-1.5 rounded-xl border border-[#D3E0F2] shadow-xs self-start sm:self-auto tabular-nums">
           نوبت‌های ثبت‌شده سالن: {bookings.filter(b => b.salonId === salon.id).length} مورد
         </div>
       </div>
 
-      {/* Main Grid: Calendar Month on right, Selected Day Bookings on left */}
+      {/* Main Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Month Calendar Component */}
-        <div className="lg:col-span-6 bg-white p-5 rounded-3xl border border-slate-200 shadow-xs space-y-4">
-          {/* Month Changer Bar */}
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="lg:col-span-6 bg-white p-5 rounded-3xl border border-[#DCE5F2] shadow-xs space-y-4">
+          <div className="flex items-center justify-between border-b border-[#EEF2FA] pb-3">
             <button
               onClick={handlePrevMonth}
-              className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-600 transition-colors"
+              className="p-1.5 rounded-xl hover:bg-[#F7F9FC] text-[#4E4660] transition-colors cursor-pointer"
               title="ماه قبل"
             >
               <ChevronRight className="w-5 h-5" />
             </button>
 
-            <span className="font-extrabold text-sm text-slate-900 tabular-nums">
+            <span className="font-extrabold text-sm text-[#241C33] tabular-nums">
               {monthNames[currentMonth]} {currentYear}
             </span>
 
             <button
               onClick={handleNextMonth}
-              className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-600 transition-colors"
+              className="p-1.5 rounded-xl hover:bg-[#F7F9FC] text-[#4E4660] transition-colors cursor-pointer"
               title="ماه بعد"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
           </div>
 
-          {/* Days of week header */}
-          <div className="grid grid-cols-7 gap-1 text-center font-bold text-slate-400 text-[11px]">
+          <div className="grid grid-cols-7 gap-1 text-center font-bold text-[#8E84A1] text-[11px]">
             <span>ش</span>
             <span>ی</span>
             <span>د</span>
@@ -143,7 +140,6 @@ export const BarberCalendarView: React.FC<BarberCalendarViewProps> = ({
             <span>ج</span>
           </div>
 
-          {/* Month Days Grid */}
           <div className="grid grid-cols-7 gap-1.5">
             {Array.from({ length: daysInMonth }).map((_, idx) => {
               const day = idx + 1;
@@ -156,84 +152,92 @@ export const BarberCalendarView: React.FC<BarberCalendarViewProps> = ({
                 <button
                   key={day}
                   onClick={() => setSelectedDate(dateStr)}
-                  className={`p-2 rounded-2xl flex flex-col items-center justify-between min-h-[58px] transition-all border relative ${
+                  className={`p-2 rounded-2xl flex flex-col items-center justify-between min-h-[58px] transition-all border relative cursor-pointer ${
                     isSelected
-                      ? 'bg-[#3b185f] text-white border-[#3b185f] shadow-md scale-102 z-10'
+                      ? 'bg-[#2E3573] text-white border-[#2E3573] shadow-md z-10'
                       : isToday
-                      ? 'border-amber-400 bg-amber-50/50 text-amber-950 font-bold'
-                      : 'border-slate-100 hover:border-purple-200 hover:bg-slate-50 text-slate-700'
+                      ? 'border-[#C8A262] bg-[#F7F1E5]/70 text-[#6D4E1D] font-bold'
+                      : 'border-[#EEF2FA] hover:border-[#C7B7DE] hover:bg-[#F7F9FC] text-[#4E4660]'
                   }`}
                 >
                   <span className="font-bold tabular-nums text-xs">{day}</span>
                   {count > 0 ? (
-                    <span className={`text-[10px] font-black px-1.5 py-0.2 rounded-full tabular-nums ${
-                      isSelected ? 'bg-amber-400 text-slate-950' : 'bg-purple-100 text-purple-800'
-                    }`}>
+                    <span
+                      className={`text-[10px] font-black px-1.5 py-0.5 rounded-full tabular-nums ${
+                        isSelected ? 'bg-[#E7D8B9] text-[#241C33]' : 'bg-[#EAF0F9] text-[#2E3573]'
+                      }`}
+                    >
                       {count} نوبت
                     </span>
                   ) : (
-                    <span className="text-[9px] text-slate-300">آزاد</span>
+                    <span className={`text-[9px] ${isSelected ? 'text-white/60' : 'text-[#B9B0C9]'}`}>
+                      آزاد
+                    </span>
                   )}
                 </button>
               );
             })}
           </div>
 
-          <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-            <span>تاریخ انتخاب‌شده: <strong className="text-slate-900 tabular-nums">{selectedDate}</strong></span>
-            <span className="text-amber-700 font-medium">برای دیدن یا مسدودسازی نوبت‌ها روی روز کلیک کنید</span>
+          <div className="pt-2 border-t border-[#EEF2FA] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#645B75]">
+            <span>
+              تاریخ انتخاب‌شده: <strong className="text-[#241C33] tabular-nums">{selectedDate}</strong>
+            </span>
+            <span className="text-[#8C6A36] font-medium">
+              برای دیدن یا مسدودسازی نوبت‌ها روی روز کلیک کنید
+            </span>
           </div>
         </div>
 
         {/* Selected Day's Appointments List & Slots */}
         <div className="lg:col-span-6 space-y-4">
-          <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="bg-white p-5 rounded-3xl border border-[#DCE5F2] shadow-xs space-y-4">
+            <div className="flex items-center justify-between border-b border-[#EEF2FA] pb-3">
               <div>
-                <h4 className="font-extrabold text-sm text-slate-900">
+                <h4 className="font-extrabold text-sm text-[#241C33]">
                   نوبت‌های ثبت‌شده در تاریخ {selectedDate}
                 </h4>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-[#645B75]">
                   مرتب‌شده بر اساس ساعت مراجعه از صبح تا شب
                 </p>
               </div>
 
-              <span className="font-bold text-xs bg-purple-50 text-[#3b185f] px-2.5 py-1 rounded-lg tabular-nums">
+              <span className="font-bold text-xs bg-[#EAF0F9] text-[#2E3573] px-2.5 py-1 rounded-lg tabular-nums">
                 {selectedDayBookings.length} رزرو
               </span>
             </div>
 
-            {/* List of appointments */}
             {selectedDayBookings.length > 0 ? (
               <div className="space-y-3">
                 {selectedDayBookings.map((booking) => (
                   <div
                     key={booking.id}
-                    className="p-4 rounded-2xl border border-slate-200/90 bg-slate-50/50 space-y-3 hover:border-purple-300 transition-colors"
+                    className="p-4 rounded-2xl border border-[#DCE5F2] bg-[#F7F9FC]/60 space-y-3 hover:border-[#4A5699] transition-colors"
                   >
-                    {/* Header */}
-                    <div className="flex items-center justify-between border-b border-slate-200/70 pb-2">
+                    <div className="flex items-center justify-between border-b border-[#DCE5F2]/70 pb-2">
                       <div className="flex items-center gap-2">
-                        <Clock className="w-4 h-4 text-[#3b185f]" />
-                        <span className="font-black text-slate-900 text-xs tabular-nums">
+                        <Clock className="w-4 h-4 text-[#2E3573]" />
+                        <span className="font-black text-[#241C33] text-xs tabular-nums">
                           ساعت {booking.timeSlot}
                         </span>
-                        <span className="text-[11px] text-slate-500">
+                        <span className="text-[11px] text-[#645B75] tabular-nums">
                           ({booking.durationMinutes || 45} دقیقه)
                         </span>
                       </div>
 
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
-                        booking.status === 'approved'
-                          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                          : booking.status === 'rejected'
-                          ? 'bg-red-50 text-red-800 border border-red-200'
-                          : booking.status === 'completed'
-                          ? 'bg-blue-50 text-blue-800 border border-blue-200'
-                          : booking.status === 'cancelled'
-                          ? 'bg-slate-100 text-slate-500'
-                          : 'bg-amber-50 text-amber-800 border border-amber-200'
-                      }`}>
+                      <span
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
+                          booking.status === 'approved'
+                            ? 'bg-[#EAF0F9] text-[#2E3573] border border-[#D3E0F2]'
+                            : booking.status === 'rejected'
+                            ? 'bg-rose-50 text-rose-800 border border-rose-200'
+                            : booking.status === 'completed'
+                            ? 'bg-[#F3EEF9] text-[#472C70] border border-[#D8CCEC]'
+                            : booking.status === 'cancelled'
+                            ? 'bg-[#F4F0F8] text-[#645B75]'
+                            : 'bg-[#F7F1E5] text-[#8C6A36] border border-[#E7D8B9]'
+                        }`}
+                      >
                         {booking.status === 'approved' && 'تأییدشده'}
                         {booking.status === 'rejected' && 'ردشده'}
                         {booking.status === 'completed' && 'انجام‌شده'}
@@ -242,32 +246,34 @@ export const BarberCalendarView: React.FC<BarberCalendarViewProps> = ({
                       </span>
                     </div>
 
-                    {/* Customer and Service details */}
-                    <div className="grid grid-cols-2 gap-2 text-slate-700">
+                    <div className="grid grid-cols-2 gap-2 text-[#4E4660]">
                       <div>
-                        <span className="text-slate-400 block text-[10px]">مشتری:</span>
-                        <span className="font-bold text-slate-900">{booking.customerName}</span>
+                        <span className="text-[#8E84A1] block text-[10px]">مشتری:</span>
+                        <span className="font-bold text-[#241C33]">{booking.customerName}</span>
                       </div>
                       <div>
-                        <span className="text-slate-400 block text-[10px]">شماره تماس:</span>
-                        <span className="font-bold tabular-nums dir-ltr text-right block">{booking.customerPhone}</span>
+                        <span className="text-[#8E84A1] block text-[10px]">شماره تماس:</span>
+                        <span className="font-bold tabular-nums dir-ltr text-right block text-[#241C33]">
+                          {booking.customerPhone}
+                        </span>
                       </div>
                       <div>
-                        <span className="text-slate-400 block text-[10px]">خدمت:</span>
-                        <span className="font-bold text-slate-900">{booking.serviceName}</span>
+                        <span className="text-[#8E84A1] block text-[10px]">خدمت:</span>
+                        <span className="font-bold text-[#241C33]">{booking.serviceName}</span>
                       </div>
                       <div>
-                        <span className="text-slate-400 block text-[10px]">مبلغ:</span>
-                        <span className="font-bold text-[#3b185f] tabular-nums">{booking.price.toLocaleString('fa-IR')} تومان</span>
+                        <span className="text-[#8E84A1] block text-[10px]">مبلغ:</span>
+                        <span className="font-bold text-[#2E3573] tabular-nums">
+                          {booking.price.toLocaleString('fa-IR')} تومان
+                        </span>
                       </div>
                     </div>
 
-                    {/* Reception mode & Address if at-home */}
                     <div className="pt-1">
                       {booking.serviceType === 'at_home' ? (
-                        <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 space-y-1">
-                          <div className="font-bold flex items-center gap-1.5 text-xs text-amber-900">
-                            <Home className="w-3.5 h-3.5 text-amber-700" />
+                        <div className="p-2.5 rounded-xl bg-[#F7F1E5]/70 border border-[#E7D8B9] text-[#6D4E1D] space-y-1">
+                          <div className="font-bold flex items-center gap-1.5 text-xs">
+                            <Home className="w-3.5 h-3.5 text-[#9C7840]" />
                             <span>خدمات در محل مشتری (اعزام آرایشگر)</span>
                           </div>
                           <p className="text-[11px] leading-relaxed">
@@ -275,27 +281,27 @@ export const BarberCalendarView: React.FC<BarberCalendarViewProps> = ({
                           </p>
                         </div>
                       ) : (
-                        <div className="text-[11px] text-slate-500 flex items-center gap-1">
+                        <div className="text-[11px] text-[#645B75] flex items-center gap-1">
                           <span>محل دریافت:</span>
-                          <strong className="text-slate-800">مراجعه حضوری مشتری به سالن</strong>
+                          <strong className="text-[#241C33]">مراجعه حضوری مشتری به سالن</strong>
                         </div>
                       )}
                     </div>
 
                     {/* Action buttons */}
-                    <div className="flex items-center gap-2 pt-2 border-t border-slate-200/70">
+                    <div className="flex items-center gap-2 pt-2 border-t border-[#DCE5F2]/70">
                       {booking.status === 'pending' && (
                         <>
                           <button
                             onClick={() => onUpdateBookingStatus(booking.id, 'approved')}
-                            className="py-1 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-[11px] transition-colors flex items-center gap-1"
+                            className="py-1.5 px-3 bg-[#2E3573] hover:bg-[#3F3A8F] text-white font-bold rounded-lg text-[11px] transition-colors flex items-center gap-1 cursor-pointer"
                           >
                             <Check className="w-3 h-3" />
                             تأیید نوبت
                           </button>
                           <button
                             onClick={() => onUpdateBookingStatus(booking.id, 'rejected')}
-                            className="py-1 px-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg text-[11px] transition-colors flex items-center gap-1"
+                            className="py-1.5 px-3 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-lg text-[11px] transition-colors flex items-center gap-1 cursor-pointer"
                           >
                             <X className="w-3 h-3" />
                             رد درخواست
@@ -306,7 +312,7 @@ export const BarberCalendarView: React.FC<BarberCalendarViewProps> = ({
                       {booking.status === 'approved' && (
                         <button
                           onClick={() => onUpdateBookingStatus(booking.id, 'completed')}
-                          className="py-1 px-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg text-[11px] transition-colors flex items-center gap-1"
+                          className="py-1.5 px-3 bg-[#472C70] hover:bg-[#5A3E8C] text-white font-bold rounded-lg text-[11px] transition-colors flex items-center gap-1 cursor-pointer"
                         >
                           <CheckCircle className="w-3 h-3" />
                           ثبت به عنوان انجام‌شده
@@ -316,7 +322,7 @@ export const BarberCalendarView: React.FC<BarberCalendarViewProps> = ({
                       {booking.status !== 'cancelled' && booking.status !== 'rejected' && (
                         <button
                           onClick={() => onUpdateBookingStatus(booking.id, 'cancelled')}
-                          className="text-red-500 hover:text-red-700 text-[11px] hover:underline mr-auto"
+                          className="text-rose-600 hover:text-rose-700 text-[11px] hover:underline mr-auto cursor-pointer"
                         >
                           لغو نوبت
                         </button>
@@ -326,27 +332,31 @@ export const BarberCalendarView: React.FC<BarberCalendarViewProps> = ({
                 ))}
               </div>
             ) : (
-              <div className="text-center py-8 bg-slate-50 rounded-2xl border border-slate-200 text-slate-500">
+              <div className="text-center py-8 bg-[#F7F9FC] rounded-2xl border border-[#DCE5F2] text-[#645B75]">
                 هیچ نوبتی برای این روز رزرو نشده است. تمام سانس‌های سالن آزاد هستند.
               </div>
             )}
           </div>
 
           {/* Manage Time Slots Block / Free */}
-          <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs space-y-3">
+          <div className="bg-white p-5 rounded-3xl border border-[#DCE5F2] shadow-xs space-y-3">
             <div className="flex items-center justify-between">
-              <span className="font-extrabold text-xs text-slate-800">
+              <span className="font-extrabold text-xs text-[#241C33]">
                 مدیریت سانس‌های آزاد / غیرقابل رزرو در {selectedDate}:
               </span>
             </div>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-[#645B75]">
               با کلیک روی هر سانس، می‌توانید آن را به عنوان «زمان استراحت یا غیرقابل رزرو» علامت‌گذاری کنید تا مشتریان نتوانند آن را انتخاب کنند.
             </p>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
               {TIME_SLOTS.map((slot) => {
-                const isBlocked = salon.blockedSlots?.some(b => b.date === selectedDate && b.timeSlot === slot);
-                const hasBooking = selectedDayBookings.some(b => b.timeSlot === slot && b.status !== 'cancelled' && b.status !== 'rejected');
+                const isBlocked = salon.blockedSlots?.some(
+                  b => b.date === selectedDate && b.timeSlot === slot
+                );
+                const hasBooking = selectedDayBookings.some(
+                  b => b.timeSlot === slot && b.status !== 'cancelled' && b.status !== 'rejected'
+                );
 
                 return (
                   <button
@@ -355,10 +365,10 @@ export const BarberCalendarView: React.FC<BarberCalendarViewProps> = ({
                     onClick={() => onToggleBlockSlot(selectedDate, slot)}
                     className={`p-2 rounded-xl border text-center transition-all ${
                       hasBooking
-                        ? 'bg-purple-100 text-purple-900 border-purple-300 font-bold cursor-not-allowed'
+                        ? 'bg-[#EAF0F9] text-[#2E3573] border-[#D3E0F2] font-bold cursor-not-allowed'
                         : isBlocked
-                        ? 'bg-red-50 text-red-700 border-red-300 font-bold'
-                        : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+                        ? 'bg-rose-50 text-rose-700 border-rose-300 font-bold cursor-pointer'
+                        : 'bg-[#F7F9FC] hover:bg-[#EAF0F9]/50 text-[#4E4660] border-[#DCE5F2] cursor-pointer'
                     }`}
                   >
                     <span className="tabular-nums font-semibold block">{slot}</span>

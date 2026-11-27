@@ -87,6 +87,7 @@ export interface CustomerAddressDetail {
 export interface BookingRequest {
   id: string;
   trackingCode: string;
+  customerId?: string;
   salonId: string;
   salonName: string;
   serviceId: string;
@@ -113,6 +114,7 @@ export interface UserAccount {
   fullName?: string;
   phone: string;
   role: 'customer' | 'barber';
+  gender?: 'women' | 'men';
   salonId?: string;
 }
 
@@ -130,14 +132,18 @@ export interface SalonFilterState {
   sortBy: 'rating' | 'priceAsc' | 'priceDesc' | 'reviews' | 'distance';
 }
 
-export type ActiveView = 
-  | 'home' 
-  | 'search' 
+export type ActiveView =
+  | 'home'
+  | 'role-select'
+  | 'customer-home'
+  | 'customer-profile'
+  | 'search'
   | 'women-salons'
   | 'men-salons'
-  | 'salon-detail' 
-  | 'compare' 
-  | 'my-bookings' 
-  | 'barber-panel' 
+  | 'salon-detail'
+  | 'compare'
+  | 'my-bookings'
+  | 'barber-panel'
   | 'simulator'
   | 'dossier';
+

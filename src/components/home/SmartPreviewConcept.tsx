@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Sparkles, Info, Eye, Check, SlidersHorizontal, ArrowLeft } from 'lucide-react';
+import { Sparkles, Info, Check, SlidersHorizontal, ArrowLeft } from 'lucide-react';
+import { SALON_IMAGES } from '../../assets/imageRegistry';
 
 export const SmartPreviewConcept: React.FC<{ onExploreSalons: () => void }> = ({ onExploreSalons }) => {
   const [activeModelGender, setActiveModelGender] = useState<'women' | 'men'>('women');
@@ -20,37 +21,33 @@ export const SmartPreviewConcept: React.FC<{ onExploreSalons: () => void }> = ({
   const currentStyles = activeModelGender === 'women' ? womenStyles : menStyles;
 
   return (
-    <section className="bg-gradient-to-br from-[#2a0e44] via-[#3b185f] to-[#1f0932] text-white rounded-3xl p-6 sm:p-10 shadow-lg border border-amber-500/20 relative overflow-hidden">
-      {/* Decorative background glow */}
-      <div className="absolute top-0 right-0 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-80 h-80 bg-purple-500/15 rounded-full blur-3xl pointer-events-none" />
-
+    <section className="bg-gradient-to-br from-[#F4EFFA] via-white to-[#EEF3FB] text-[#241C33] rounded-3xl p-6 sm:p-10 shadow-sm border border-[#DFD5EC] relative overflow-hidden">
       <div className="relative z-10 max-w-5xl mx-auto space-y-8">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#EAE4F2] pb-6">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 bg-amber-400/10 px-3 py-1 rounded-full border border-amber-400/30">
-              <Sparkles className="w-3.5 h-3.5" />
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6E5120] bg-[#F7F1E5] px-3 py-1 rounded-full border border-[#E5D7BC]">
+              <Sparkles className="w-3.5 h-3.5 text-[#C8A262]" />
               قابلیت توسعه آینده (Roadmap Phase 2)
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#241C33]">
               پیش‌نمایش هوشمند مدل مو و آرایش (Smart Beauty Preview)
             </h2>
-            <p className="text-purple-200 text-sm max-w-2xl leading-relaxed">
+            <p className="text-[#564D68] text-sm max-w-2xl leading-relaxed">
               راهکار زیبانو برای رفع مهم‌ترین نگرانی مشتریان در مصاحبه‌های میدانی: «نداشتن اطمینان از نتیجه مدل روی چهره خود». این قابلیت در آینده به مدل‌های بینایی ماشین متصل خواهد شد.
             </p>
           </div>
 
-          <div className="flex items-center gap-2 self-start md:self-auto bg-black/30 p-1 rounded-xl border border-white/10">
+          <div className="flex items-center gap-1.5 self-start md:self-auto bg-[#F3EEF9] p-1 rounded-xl border border-[#DFD5EC]">
             <button
               onClick={() => {
                 setActiveModelGender('women');
                 setSelectedStyle('style-1');
               }}
-              className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-all ${
+              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                 activeModelGender === 'women'
-                  ? 'bg-amber-400 text-slate-950 font-bold shadow-xs'
-                  : 'text-purple-200 hover:text-white'
+                  ? 'bg-[#B76E79] text-white shadow-xs'
+                  : 'text-[#645B75] hover:text-[#241C33]'
               }`}
             >
               مدل‌های بانوان
@@ -60,10 +57,10 @@ export const SmartPreviewConcept: React.FC<{ onExploreSalons: () => void }> = ({
                 setActiveModelGender('men');
                 setSelectedStyle('style-4');
               }}
-              className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-all ${
+              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                 activeModelGender === 'men'
-                  ? 'bg-amber-400 text-slate-950 font-bold shadow-xs'
-                  : 'text-purple-200 hover:text-white'
+                  ? 'bg-[#2E3573] text-white shadow-xs'
+                  : 'text-[#645B75] hover:text-[#241C33]'
               }`}
             >
               مدل‌های آقایان
@@ -73,22 +70,22 @@ export const SmartPreviewConcept: React.FC<{ onExploreSalons: () => void }> = ({
 
         {/* Interactive Concept Showcase */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          {/* Left / Active preview card */}
-          <div className="lg:col-span-5 bg-white/5 backdrop-blur-md rounded-2xl p-5 border border-white/10 space-y-4">
-            <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-purple-950/50 flex items-center justify-center border border-white/10">
+          {/* Active preview card */}
+          <div className="lg:col-span-5 bg-white rounded-2xl p-5 border border-[#EAE4F2] shadow-xs space-y-4">
+            <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-[#F3EEF9] flex items-center justify-center border border-[#EAE4F2]">
               <img
                 src={
                   activeModelGender === 'women'
-                    ? '/src/assets/images/women_beauty_services_1793464702979.jpg'
-                    : '/src/assets/images/men_grooming_services_1793464703155.jpg'
+                    ? SALON_IMAGES.womenHairColorEditorial
+                    : SALON_IMAGES.menBarberFadeCut
                 }
                 alt="شبیه‌ساز مدل"
                 referrerPolicy="no-referrer"
-                className="w-full h-full object-cover opacity-85"
+                className="w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-              <div className="absolute bottom-3 right-3 left-3 flex items-center justify-between text-xs">
-                <span className="font-bold text-amber-300">
+              <div className="absolute inset-0 bg-gradient-to-t from-[#241C33]/75 via-transparent to-transparent" />
+              <div className="absolute bottom-3 right-3 left-3 flex items-center justify-between text-xs text-white">
+                <span className="font-bold text-[#F7E8CC]">
                   {currentStyles.find(s => s.id === selectedStyle)?.title}
                 </span>
                 <span className="text-[11px] bg-white/20 backdrop-blur-xs px-2 py-0.5 rounded-md">
@@ -97,30 +94,30 @@ export const SmartPreviewConcept: React.FC<{ onExploreSalons: () => void }> = ({
               </div>
             </div>
 
-            <div className="space-y-2 text-xs text-purple-200">
-              <div className="flex items-center justify-between py-1 border-b border-white/10">
+            <div className="space-y-2 text-xs text-[#645B75]">
+              <div className="flex items-center justify-between py-1 border-b border-[#F2EEF8]">
                 <span>دسته‌بندی خدمت:</span>
-                <span className="text-white font-medium">
+                <span className="text-[#241C33] font-bold">
                   {currentStyles.find(s => s.id === selectedStyle)?.tag}
                 </span>
               </div>
-              <div className="flex items-center justify-between py-1 border-b border-white/10">
+              <div className="flex items-center justify-between py-1 border-b border-[#F2EEF8]">
                 <span>مدت تقریبی اجرای کار:</span>
-                <span className="text-white font-medium">
+                <span className="text-[#241C33] font-bold">
                   {currentStyles.find(s => s.id === selectedStyle)?.duration}
                 </span>
               </div>
-              <div className="pt-1 text-amber-200/90 leading-relaxed">
+              <div className="pt-1 text-[#472C70] font-medium leading-relaxed">
                 تحلیل تناسب چهره: {currentStyles.find(s => s.id === selectedStyle)?.suitability}
               </div>
             </div>
           </div>
 
-          {/* Right / Style selector & Academic note */}
+          {/* Style selector & Academic note */}
           <div className="lg:col-span-7 space-y-5">
             <div className="space-y-3">
-              <h3 className="text-sm font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
-                <SlidersHorizontal className="w-4 h-4" />
+              <h3 className="text-sm font-bold text-[#472C70] flex items-center gap-1.5">
+                <SlidersHorizontal className="w-4 h-4 text-[#C8A262]" />
                 انتخاب استایل جهت مشاهده تحلیل تناسب
               </h3>
               <div className="space-y-2">
@@ -130,26 +127,34 @@ export const SmartPreviewConcept: React.FC<{ onExploreSalons: () => void }> = ({
                     <button
                       key={style.id}
                       onClick={() => setSelectedStyle(style.id)}
-                      className={`w-full text-right p-3.5 rounded-xl border transition-all flex items-center justify-between ${
+                      className={`w-full text-right p-3.5 rounded-xl border transition-all flex items-center justify-between cursor-pointer ${
                         isSelected
-                          ? 'bg-amber-400/20 border-amber-400 text-white shadow-xs'
-                          : 'bg-white/5 border-white/10 hover:bg-white/10 text-purple-100'
+                          ? activeModelGender === 'women'
+                            ? 'bg-[#F9EBEE] border-[#B76E79] text-[#241C33] shadow-xs'
+                            : 'bg-[#EAF0F9] border-[#2E3573] text-[#241C33] shadow-xs'
+                          : 'bg-white border-[#EAE4F2] hover:bg-[#FAF8FB] text-[#4E4660]'
                       }`}
                     >
                       <div>
                         <div className="font-bold text-sm flex items-center gap-2">
                           <span>{style.title}</span>
-                          <span className="text-[10px] px-2 py-0.5 rounded bg-white/10 text-purple-200 font-normal">
+                          <span className="text-[10px] px-2 py-0.5 rounded bg-white/80 text-[#5A3E8C] border border-[#E5DFF0] font-semibold">
                             {style.tag}
                           </span>
                         </div>
-                        <p className="text-xs text-purple-300/80 mt-1">
+                        <p className="text-xs text-[#645B75] mt-1">
                           {style.suitability}
                         </p>
                       </div>
-                      <div className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${
-                        isSelected ? 'border-amber-400 bg-amber-400 text-slate-950' : 'border-white/30'
-                      }`}>
+                      <div
+                        className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${
+                          isSelected
+                            ? activeModelGender === 'women'
+                              ? 'border-[#B76E79] bg-[#B76E79] text-white'
+                              : 'border-[#2E3573] bg-[#2E3573] text-white'
+                            : 'border-[#C7BDD5]'
+                        }`}
+                      >
                         {isSelected && <Check className="w-3.5 h-3.5" />}
                       </div>
                     </button>
@@ -158,13 +163,12 @@ export const SmartPreviewConcept: React.FC<{ onExploreSalons: () => void }> = ({
               </div>
             </div>
 
-            {/* Academic transparency disclaimer */}
-            <div className="p-4 rounded-xl bg-purple-950/60 border border-purple-400/20 text-xs text-purple-200 space-y-1.5">
-              <div className="flex items-center gap-1.5 text-amber-300 font-bold">
-                <Info className="w-4 h-4 shrink-0" />
+            <div className="p-4 rounded-xl bg-white border border-[#EAE4F2] text-xs text-[#564D68] space-y-1.5">
+              <div className="flex items-center gap-1.5 text-[#472C70] font-bold">
+                <Info className="w-4 h-4 shrink-0 text-[#C8A262]" />
                 <span>یادداشت علمی و انطباق با گزارش فاز اول:</span>
               </div>
-              <p className="leading-relaxed text-purple-200/90">
+              <p className="leading-relaxed">
                 مطابق بخش هفتم و پرسش هفتم پرونده تحلیلی، قابلیت اتصال آنلاین به APIهای پردازش تصویر در نسخه فعلی (MVP فاز ۱ دانشگاهی) فعال نشده است تا از وابستگی به اینترنت بین‌الملل جلوگیری شود. در عوض ساختار ماژولار آن آماده و در فاز ۲ متصل خواهد شد.
               </p>
             </div>
@@ -172,10 +176,10 @@ export const SmartPreviewConcept: React.FC<{ onExploreSalons: () => void }> = ({
             <div>
               <button
                 onClick={onExploreSalons}
-                className="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition-all shadow-md flex items-center gap-2"
+                className="px-5 py-2.5 rounded-xl bg-[#472C70] hover:bg-[#5A3E8C] text-white text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer"
               >
                 <span>مشاهده آرایشگاه‌های ارائه‌دهنده این مدل‌ها</span>
-                <ArrowLeft className="w-4 h-4" />
+                <ArrowLeft className="w-4 h-4 text-[#E7D8B9]" />
               </button>
             </div>
           </div>

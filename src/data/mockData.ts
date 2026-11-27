@@ -1,11 +1,12 @@
 import { Salon, BookingRequest } from '../types';
+import { SALON_IMAGES } from '../assets/imageRegistry';
 
 export const INITIAL_SALONS: Salon[] = [
   {
     id: 'salon-1',
     name: 'سالن زیبایی ماهور',
     ownerName: 'محبوبه شریفی',
-    ownerAvatar: '/src/assets/images/women_beauty_services_1793464702979.jpg',
+    ownerAvatar: SALON_IMAGES.womenBeautyServices,
     slogan: 'زیبایی طبیعی و اصالت هنر در قلب یزد',
     gender: 'women',
     city: 'یزد',
@@ -20,11 +21,11 @@ export const INITIAL_SALONS: Salon[] = [
     priceRangeText: '۳۸۰,۰۰۰ الی ۲,۸۰۰,۰۰۰ تومان',
     hasHomeService: true,
     homeServiceFee: 150000,
-    imageUrl: '/src/assets/images/women_beauty_services_1793464702979.jpg',
+    imageUrl: SALON_IMAGES.womenHairColorEditorial,
     galleryImages: [
-      '/src/assets/images/women_beauty_services_1793464702979.jpg',
-      '/src/assets/images/hero_salon_luxury_1793464702288.jpg',
-      '/src/assets/images/home_service_beauty_1793464703481.jpg'
+      SALON_IMAGES.womenHairColorEditorial,
+      SALON_IMAGES.womenBeautyServices,
+      SALON_IMAGES.homeServiceBeauty
     ],
     description: 'مرکز تخصصی رنگ، لایت‌های ترکیبی و احیای نانوپروتئین در یزد. دارای لاین اختصاصی خدمات در منزل ویژه سالمندان، مادران باردار و مراسم.',
     workingHours: 'همه روزه از ساعت ۹:۰۰ الی ۲۱:۰۰ (پنجشنبه‌ها تا ۱۹:۰۰)',
@@ -43,7 +44,7 @@ export const INITIAL_SALONS: Salon[] = [
         homeServiceAvailable: true,
         homeServiceFeeExtra: 150000,
         description: 'کوتاهی تخصصی متناسب با فرم صورت همراه با براشینگ حرفه‌ای',
-        portfolioImages: ['/src/assets/images/women_beauty_services_1793464702979.jpg']
+        portfolioImages: [SALON_IMAGES.womenBeautyServices]
       },
       {
         id: 'srv-102',
@@ -54,7 +55,7 @@ export const INITIAL_SALONS: Salon[] = [
         durationMinutes: 180,
         homeServiceAvailable: false,
         description: 'استفاده از مواد بدون آمونیاک ایتالیایی همراه با پلکس‌تراپی رایگان',
-        portfolioImages: ['/src/assets/images/hero_salon_luxury_1793464702288.jpg']
+        portfolioImages: [SALON_IMAGES.womenHairColorEditorial]
       },
       {
         id: 'srv-103',
@@ -117,7 +118,7 @@ export const INITIAL_SALONS: Salon[] = [
         id: 'port-101',
         title: 'بالیاژ روسی روی موی طبیعی',
         category: 'رنگ، مش و لایت',
-        imageUrl: '/src/assets/images/women_beauty_services_1793464702979.jpg',
+        imageUrl: SALON_IMAGES.womenHairColorEditorial,
         description: 'تکنیک بدون رد و خط با پایه‌ی ۹ بدون آسیب',
         serviceId: 'srv-102'
       },
@@ -125,7 +126,7 @@ export const INITIAL_SALONS: Salon[] = [
         id: 'port-102',
         title: 'احیا و ابریشم‌سازی موهای آسیب‌دیده',
         category: 'خدمات تخصصی مو',
-        imageUrl: '/src/assets/images/hero_salon_luxury_1793464702288.jpg',
+        imageUrl: SALON_IMAGES.womenBeautyServices,
         description: 'درمان کامل خشکی ناشی از دکلره با پروتئین‌تراپی',
         serviceId: 'srv-103'
       },
@@ -133,7 +134,7 @@ export const INITIAL_SALONS: Salon[] = [
         id: 'port-103',
         title: 'میکاپ لایت اروپایی',
         category: 'میکاپ',
-        imageUrl: '/src/assets/images/home_service_beauty_1793464703481.jpg',
+        imageUrl: SALON_IMAGES.womenMakeupFacialStudio,
         description: 'شینیون بافت باز همراه با مژه‌گذاری دانه‌ای طبیعی',
         serviceId: 'srv-104'
       }
@@ -163,7 +164,7 @@ export const INITIAL_SALONS: Salon[] = [
     id: 'salon-2',
     name: 'استودیو پیرایش آقایان نوبل',
     ownerName: 'کامران دهقان',
-    ownerAvatar: '/src/assets/images/men_grooming_services_1793464703155.jpg',
+    ownerAvatar: SALON_IMAGES.menBarberFadeCut,
     slogan: 'آراستگی مدرن، استایل پایدار',
     gender: 'men',
     city: 'یزد',
@@ -178,10 +179,10 @@ export const INITIAL_SALONS: Salon[] = [
     priceRangeText: '۱۵۰,۰۰۰ الی ۹۰۰,۰۰۰ تومان',
     hasHomeService: true,
     homeServiceFee: 100000,
-    imageUrl: '/src/assets/images/men_grooming_services_1793464703155.jpg',
+    imageUrl: SALON_IMAGES.menBarberFadeCut,
     galleryImages: [
-      '/src/assets/images/men_grooming_services_1793464703155.jpg',
-      '/src/assets/images/hero_salon_luxury_1793464702288.jpg'
+      SALON_IMAGES.menBarberFadeCut,
+      SALON_IMAGES.menStudioGroomingChair
     ],
     description: 'گرومینگ تخصصی آقایان، فید حرفه‌ای، طراحی خط ریش، پاکسازی پوست با دستگاه هیدروفیشیال و خدمات اعزام آرایشگر به محل.',
     workingHours: 'شنبه تا چهارشنبه ۱۰:۰۰ الی ۲۲:۰۰، جمعه‌ها ۱۶:۰۰ الی ۲۲:۰۰',
@@ -200,7 +201,7 @@ export const INITIAL_SALONS: Salon[] = [
         homeServiceAvailable: true,
         homeServiceFeeExtra: 100000,
         description: 'کوتاهی مو با قیچی و ماشین، فرم‌دهی و شستشوی سر',
-        portfolioImages: ['/src/assets/images/men_grooming_services_1793464703155.jpg']
+        portfolioImages: [SALON_IMAGES.menBarberFadeCut]
       },
       {
         id: 'srv-202',
@@ -262,7 +263,7 @@ export const INITIAL_SALONS: Salon[] = [
         id: 'port-201',
         title: 'اسکین فید میانی (Mid Skin Fade)',
         category: 'کوتاهی مو',
-        imageUrl: '/src/assets/images/men_grooming_services_1793464703155.jpg',
+        imageUrl: SALON_IMAGES.menBarberFadeCut,
         description: 'محو دقیق با صفر ماشین و استایل با واکس مات',
         serviceId: 'srv-201'
       },
@@ -270,7 +271,7 @@ export const INITIAL_SALONS: Salon[] = [
         id: 'port-202',
         title: 'طراحی خط ریش و فرم‌دهی چهره',
         category: 'اصلاح و مرتب‌سازی ریش',
-        imageUrl: '/src/assets/images/men_grooming_services_1793464703155.jpg',
+        imageUrl: SALON_IMAGES.menGroomingServices,
         description: 'ایجاد زاویه فک طبیعی و اصلاح دقیق گونه‌ها',
         serviceId: 'srv-202'
       }
@@ -300,7 +301,7 @@ export const INITIAL_SALONS: Salon[] = [
     id: 'salon-3',
     name: 'مرکز تخصصی زیبایی رز سفید',
     ownerName: 'پریناز افشار',
-    ownerAvatar: '/src/assets/images/women_beauty_services_1793464702979.jpg',
+    ownerAvatar: SALON_IMAGES.womenMakeupFacialStudio,
     slogan: 'شکوه، ظرافت و درخشش در زیباترین روزهای زندگی',
     gender: 'women',
     city: 'تهران',
@@ -315,10 +316,10 @@ export const INITIAL_SALONS: Salon[] = [
     priceRangeText: '۵۵۰,۰۰۰ الی ۴,۵۰۰,۰۰۰ تومان',
     hasHomeService: true,
     homeServiceFee: 250000,
-    imageUrl: '/src/assets/images/hero_salon_luxury_1793464702288.jpg',
+    imageUrl: SALON_IMAGES.womenMakeupFacialStudio,
     galleryImages: [
-      '/src/assets/images/hero_salon_luxury_1793464702288.jpg',
-      '/src/assets/images/women_beauty_services_1793464702979.jpg'
+      SALON_IMAGES.womenMakeupFacialStudio,
+      SALON_IMAGES.heroSalonLuxury
     ],
     description: 'سالن زیبایی سطح یک با کادر بین‌المللی. ارائه‌دهنده تکنیک‌های روز میکاپ عروس، بالیاژ تلفیقی و اکستنشن طبیعی مو.',
     workingHours: 'همه روزه ۱۰:۰۰ الی ۲۰:۰۰ (جمعه‌ها با هماهنگی قبلی)',
@@ -365,7 +366,7 @@ export const INITIAL_SALONS: Salon[] = [
         id: 'port-301',
         title: 'آمبره مو روی موی بلوند دودی',
         category: 'رنگ، مش و لایت',
-        imageUrl: '/src/assets/images/hero_salon_luxury_1793464702288.jpg',
+        imageUrl: SALON_IMAGES.womenHairColorEditorial,
         description: 'ترکیب دودی زیتونی با تناژ خنثی',
         serviceId: 'srv-302'
       }
@@ -386,7 +387,7 @@ export const INITIAL_SALONS: Salon[] = [
     id: 'salon-4',
     name: 'باربرشاپ و گرومینگ آرتین',
     ownerName: 'آرتین یغمایی',
-    ownerAvatar: '/src/assets/images/men_grooming_services_1793464703155.jpg',
+    ownerAvatar: SALON_IMAGES.menStudioGroomingChair,
     slogan: 'استاندارد جهانی پیرایش در شمال تهران',
     gender: 'men',
     city: 'تهران',
@@ -401,10 +402,10 @@ export const INITIAL_SALONS: Salon[] = [
     priceRangeText: '۲۸۰,۰۰۰ الی ۱,۵۰۰,۰۰۰ تومان',
     hasHomeService: true,
     homeServiceFee: 200000,
-    imageUrl: '/src/assets/images/men_grooming_services_1793464703155.jpg',
+    imageUrl: SALON_IMAGES.menStudioGroomingChair,
     galleryImages: [
-      '/src/assets/images/men_grooming_services_1793464703155.jpg',
-      '/src/assets/images/hero_salon_luxury_1793464702288.jpg'
+      SALON_IMAGES.menStudioGroomingChair,
+      SALON_IMAGES.menBarberFadeCut
     ],
     description: 'آرایشگاه مدرن مردانه با فضای اختصاصی، خدمات هیرکات به سبک لندنی، فیشیال پوست با اسکین‌اسکرابر و نوبت‌دهی منظم.',
     workingHours: 'شنبه تا پنجشنبه ۹:۳۰ الی ۲۱:۳۰',
@@ -440,7 +441,7 @@ export const INITIAL_SALONS: Salon[] = [
         id: 'port-401',
         title: 'فید تکسچر با قیچی تیغ‌دار',
         category: 'کوتاهی مو',
-        imageUrl: '/src/assets/images/men_grooming_services_1793464703155.jpg',
+        imageUrl: SALON_IMAGES.menBarberFadeCut,
         description: 'مدل موی ترند متناسب چهره‌های مربعی',
         serviceId: 'srv-401'
       }
@@ -461,7 +462,7 @@ export const INITIAL_SALONS: Salon[] = [
     id: 'salon-5',
     name: 'سالن زیبایی و عروس نگارین',
     ownerName: 'نگار فتاحی',
-    ownerAvatar: '/src/assets/images/women_beauty_services_1793464702979.jpg',
+    ownerAvatar: SALON_IMAGES.womenBeautyServices,
     slogan: 'ظرافت نصف جهان در تلفیق مدرنیته و سنت',
     gender: 'women',
     city: 'اصفهان',
@@ -476,10 +477,10 @@ export const INITIAL_SALONS: Salon[] = [
     priceRangeText: '۳۰۰,۰۰۰ الی ۲,۱۰۰,۰۰۰ تومان',
     hasHomeService: true,
     homeServiceFee: 120000,
-    imageUrl: '/src/assets/images/women_beauty_services_1793464702979.jpg',
+    imageUrl: SALON_IMAGES.womenBeautyServices,
     galleryImages: [
-      '/src/assets/images/women_beauty_services_1793464702979.jpg',
-      '/src/assets/images/home_service_beauty_1793464703481.jpg'
+      SALON_IMAGES.womenBeautyServices,
+      SALON_IMAGES.homeServiceBeauty
     ],
     description: 'ارائه کلیه خدمات تخصصی رنگ و مش، کوپ‌های مدرن، میکاپ اروپایی و شینیون با سال‌ها سابقه درخشان در اصفهان.',
     workingHours: 'شنبه تا چهارشنبه ۹:۰۰ الی ۱۹:۳۰',
@@ -515,7 +516,7 @@ export const INITIAL_SALONS: Salon[] = [
         id: 'port-501',
         title: 'فیس‌فریم شنی کاراملی',
         category: 'رنگ، مش و لایت',
-        imageUrl: '/src/assets/images/women_beauty_services_1793464702979.jpg',
+        imageUrl: SALON_IMAGES.womenHairColorEditorial,
         description: 'تکنیک ملایم بدون آسیب به ریشه مو',
         serviceId: 'srv-502'
       }
@@ -536,7 +537,7 @@ export const INITIAL_SALONS: Salon[] = [
     id: 'salon-6',
     name: 'مجموعه مراقبت و پیرایش کلاسیک',
     ownerName: 'پژمان رضایی',
-    ownerAvatar: '/src/assets/images/men_grooming_services_1793464703155.jpg',
+    ownerAvatar: SALON_IMAGES.menGroomingServices,
     slogan: 'کیفیت بالا، نرخ منصفانه و اصالت',
     gender: 'men',
     city: 'شیراز',
@@ -551,9 +552,10 @@ export const INITIAL_SALONS: Salon[] = [
     priceRangeText: '۱۰۰,۰۰۰ الی ۵۰۰,۰۰۰ تومان',
     hasHomeService: false,
     homeServiceFee: 0,
-    imageUrl: '/src/assets/images/men_grooming_services_1793464703155.jpg',
+    imageUrl: SALON_IMAGES.menGroomingServices,
     galleryImages: [
-      '/src/assets/images/men_grooming_services_1793464703155.jpg'
+      SALON_IMAGES.menGroomingServices,
+      SALON_IMAGES.menStudioGroomingChair
     ],
     description: 'پیرایش صمیمی و حرفه‌ای با قیمت‌های مصوب و منصفانه. نوبت‌دهی سریع و بدون معطلی در دل منطقه قصردشت شیراز.',
     workingHours: 'همه روزه ۹:۰۰ الی ۲۲:۰۰',
@@ -588,7 +590,7 @@ export const INITIAL_SALONS: Salon[] = [
         id: 'port-601',
         title: 'استایل کلاسیک اداری',
         category: 'کوتاهی مو',
-        imageUrl: '/src/assets/images/men_grooming_services_1793464703155.jpg',
+        imageUrl: SALON_IMAGES.menGroomingServices,
         description: 'مدل تمیز، مرتب و متناسب جلسات رسمی',
         serviceId: 'srv-601'
       }
@@ -609,7 +611,7 @@ export const INITIAL_SALONS: Salon[] = [
     id: 'salon-7',
     name: 'سالن تخصصی زیبایی پرنیان',
     ownerName: 'پرنیان حسینی',
-    ownerAvatar: '/src/assets/images/women_beauty_services_1793464702979.jpg',
+    ownerAvatar: SALON_IMAGES.homeServiceBeauty,
     slogan: 'درخشش شما، تخصص بی‌پایان ماست',
     gender: 'women',
     city: 'مشهد',
@@ -624,10 +626,11 @@ export const INITIAL_SALONS: Salon[] = [
     priceRangeText: '۳۵۰,۰۰۰ الی ۲,۳۰۰,۰۰۰ تومان',
     hasHomeService: true,
     homeServiceFee: 140000,
-    imageUrl: '/src/assets/images/women_beauty_services_1793464702979.jpg',
+    imageUrl: SALON_IMAGES.heroSalonLuxury,
     galleryImages: [
-      '/src/assets/images/women_beauty_services_1793464702979.jpg',
-      '/src/assets/images/home_service_beauty_1793464703481.jpg'
+      SALON_IMAGES.heroSalonLuxury,
+      SALON_IMAGES.womenMakeupFacialStudio,
+      SALON_IMAGES.homeServiceBeauty
     ],
     description: 'ارائه‌دهنده پکیج‌های کامل شینیون، بافت‌های آفریقایی و مکزیکی، فیشیال پوست و اعزام آرایشگر به محل جهت مجالس و مراسم.',
     workingHours: 'همه روزه ۹:۳۰ الی ۲۰:۰۰',
@@ -664,7 +667,7 @@ export const INITIAL_SALONS: Salon[] = [
         id: 'port-701',
         title: 'شینیون مواج شیک',
         category: 'شینیون و براشینگ',
-        imageUrl: '/src/assets/images/women_beauty_services_1793464702979.jpg',
+        imageUrl: SALON_IMAGES.womenMakeupFacialStudio,
         description: 'استایل پرطرفدار همراه با سنجاق‌های مرواریدی',
         serviceId: 'srv-701'
       }
@@ -685,7 +688,7 @@ export const INITIAL_SALONS: Salon[] = [
     id: 'salon-8',
     name: 'پیرایش مدرن تبریز',
     ownerName: 'آیدین نوبری',
-    ownerAvatar: '/src/assets/images/men_grooming_services_1793464703155.jpg',
+    ownerAvatar: SALON_IMAGES.menBarberFadeCut,
     slogan: 'هنر هیرکات اروپایی با دقت خطوط تبریزی',
     gender: 'men',
     city: 'تبریز',
@@ -700,9 +703,10 @@ export const INITIAL_SALONS: Salon[] = [
     priceRangeText: '۱۸۰,۰۰۰ الی ۸۰۰,۰۰۰ تومان',
     hasHomeService: true,
     homeServiceFee: 110000,
-    imageUrl: '/src/assets/images/men_grooming_services_1793464703155.jpg',
+    imageUrl: SALON_IMAGES.menBarberFadeCut,
     galleryImages: [
-      '/src/assets/images/men_grooming_services_1793464703155.jpg'
+      SALON_IMAGES.menBarberFadeCut,
+      SALON_IMAGES.menStudioGroomingChair
     ],
     description: 'مرکز تخصصی کوتاهی مو، سایه‌کاری، پاکسازی صورت با بخور و ماسک‌های گیاهی و پشتیبانی از خدمات در محل در تمام مناطق تبریز.',
     workingHours: '۱۰:۰۰ الی ۲۲:۰۰',
@@ -728,7 +732,7 @@ export const INITIAL_SALONS: Salon[] = [
         id: 'port-801',
         title: 'فید مخملی تبریزی',
         category: 'کوتاهی مو',
-        imageUrl: '/src/assets/images/men_grooming_services_1793464703155.jpg',
+        imageUrl: SALON_IMAGES.menStudioGroomingChair,
         description: 'خطوط تمیز و محو متناسب با فیس آقایان',
         serviceId: 'srv-801'
       }

@@ -1,17 +1,14 @@
 import React, { useState } from 'react';
 import { Salon } from '../../types';
-import { 
-  MapPin, 
-  Navigation, 
-  Car, 
-  Footprints, 
-  Star, 
-  Calendar, 
-  ChevronLeft, 
-  X, 
-  Layers, 
-  Info,
-  Home
+import { resolveSalonImage } from '../../assets/imageRegistry';
+import {
+  MapPin,
+  Navigation,
+  Car,
+  Footprints,
+  Star,
+  Calendar,
+  Info
 } from 'lucide-react';
 import { calculateDistanceKm, estimateTravelTimes, DEFAULT_USER_LOCATION } from '../../data/mockData';
 
@@ -40,14 +37,10 @@ export const SalonMapView: React.FC<SalonMapViewProps> = ({
   const [isLocating, setIsLocating] = useState(false);
   const [activeCity, setActiveCity] = useState(userLocation.city || 'یزد');
 
-  // Filter salons matching active city
   const citySalons = salons.filter(s => s.city === activeCity);
   const displayedSalons = citySalons.length > 0 ? citySalons : salons;
-
-  // Active salon detail
   const activeSalon = displayedSalons.find(s => s.id === activeSalonId) || displayedSalons[0];
 
-  // Geolocation simulation or browser navigator
   const handleGetLocation = () => {
     setIsLocating(true);
     if ('geolocation' in navigator) {
@@ -65,7 +58,6 @@ export const SalonMapView: React.FC<SalonMapViewProps> = ({
         },
         () => {
           setIsLocating(false);
-          // Fallback to default
         },
         { timeout: 5000 }
       );
@@ -74,7 +66,6 @@ export const SalonMapView: React.FC<SalonMapViewProps> = ({
     }
   };
 
-  // Convert coords to SVG box percentage (relative to center of active city)
   const cityBounds: Record<string, { minLat: number; maxLat: number; minLng: number; maxLng: number }> = {
     'یزد': { minLat: 31.81, maxLat: 31.92, minLng: 54.30, maxLng: 54.42 },
     'تهران': { minLat: 35.68, maxLat: 35.82, minLng: 51.30, maxLng: 51.48 },
@@ -89,9 +80,7 @@ export const SalonMapView: React.FC<SalonMapViewProps> = ({
   const getPercentPos = (lat: number, lng: number) => {
     const latSpan = bounds.maxLat - bounds.minLat;
     const lngSpan = bounds.maxLng - bounds.minLng;
-    // Invert lat for SVG Y (top is north)
     const y = 90 - Math.min(80, Math.max(10, ((lat - bounds.minLat) / latSpan) * 80));
-    // Invert lng for RTL horizontal representation or standard map
     const x = Math.min(90, Math.max(10, ((lng - bounds.minLng) / lngSpan) * 80 + 10));
     return { x, y };
   };
@@ -99,19 +88,19 @@ export const SalonMapView: React.FC<SalonMapViewProps> = ({
   const userPos = getPercentPos(userLocation.lat, userLocation.lng);
 
   return (
-    <div className={`relative rounded-3xl overflow-hidden border border-slate-200/90 bg-slate-900 text-white shadow-md ${className}`}>
+    <div className={`relative rounded-3xl overflow-hidden border border-[#EAE4F2] bg-[#F3F5FB] text-[#241C33] shadow-sm ${className}`}>
       {/* Top Map Controls Header */}
       <div className="absolute top-4 right-4 left-4 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-        <div className="flex items-center gap-2 pointer-events-auto bg-slate-900/85 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/10 shadow-xs text-xs">
-          <MapPin className="w-4 h-4 text-amber-400 shrink-0" />
-          <span className="font-bold text-white">نقشه سالن‌های شهر:</span>
+        <div className="flex items-center gap-2 pointer-events-auto bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-xl border border-[#EAE4F2] shadow-xs text-xs">
+          <MapPin className="w-4 h-4 text-[#472C70] shrink-0" />
+          <span className="font-bold text-[#241C33]">نقشه سالن‌های شهر:</span>
           <select
             value={activeCity}
             onChange={(e) => setActiveCity(e.target.value)}
-            className="bg-transparent text-amber-300 font-bold focus:outline-none cursor-pointer"
+            className="bg-transparent text-[#472C70] font-bold focus:outline-none cursor-pointer"
           >
             {Object.keys(cityBounds).map(c => (
-              <option key={c} value={c} className="bg-slate-900 text-white">{c}</option>
+              <option key={c} value={c}>{c}</option>
             ))}
           </select>
         </div>
@@ -119,44 +108,43 @@ export const SalonMapView: React.FC<SalonMapViewProps> = ({
         <div className="flex items-center gap-2 pointer-events-auto">
           <button
             onClick={handleGetLocation}
-            className="px-3 py-1.5 rounded-xl bg-slate-900/85 backdrop-blur-md border border-white/10 text-xs font-semibold text-purple-200 hover:text-white flex items-center gap-1.5 shadow-xs transition-colors"
+            className="px-3 py-1.5 rounded-xl bg-white/95 backdrop-blur-md border border-[#EAE4F2] text-xs font-semibold text-[#2E3573] hover:bg-[#EAF0F9] flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
           >
-            <Navigation className={`w-3.5 h-3.5 text-emerald-400 ${isLocating ? 'animate-spin' : ''}`} />
+            <Navigation className={`w-3.5 h-3.5 text-[#5A3E8C] ${isLocating ? 'animate-spin' : ''}`} />
             <span>موقعیت من</span>
           </button>
         </div>
       </div>
 
-      {/* Interactive Vector Map Grid Area */}
+      {/* Light Editorial Vector Map Area */}
       <div className={`w-full relative select-none overflow-hidden ${compact ? 'h-80' : 'h-[440px]'}`}>
         <svg
           viewBox="0 0 100 100"
-          className="w-full h-full object-cover bg-gradient-to-br from-[#1a1329] via-[#161224] to-[#0f0b18]"
+          className="w-full h-full object-cover bg-gradient-to-br from-[#F4F6FC] via-[#EEF1FA] to-[#F7F3FB]"
           preserveAspectRatio="none"
         >
-          {/* Subtle Grid and City Arteries */}
           <defs>
             <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
-              <path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.04)" strokeWidth="0.3" />
+              <path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(71, 44, 112, 0.06)" strokeWidth="0.3" />
             </pattern>
           </defs>
           <rect width="100" height="100" fill="url(#grid)" />
 
-          {/* Abstract roads / boulevards */}
-          <path d="M 0 35 Q 40 45 100 30" fill="none" stroke="rgba(212, 175, 55, 0.15)" strokeWidth="1.8" />
-          <path d="M 10 0 Q 30 50 20 100" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="1.2" />
-          <path d="M 80 0 Q 70 60 90 100" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="1.2" />
-          <path d="M 0 75 Q 50 65 100 80" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="1.2" />
-          <circle cx="50" cy="50" r="18" fill="none" stroke="rgba(168, 85, 247, 0.1)" strokeWidth="1.2" strokeDasharray="2 2" />
+          {/* Clean city map arteries */}
+          <path d="M 0 35 Q 40 45 100 30" fill="none" stroke="#FFFFFF" strokeWidth="2.4" />
+          <path d="M 10 0 Q 30 50 20 100" fill="none" stroke="#FFFFFF" strokeWidth="1.6" />
+          <path d="M 80 0 Q 70 60 90 100" fill="none" stroke="#FFFFFF" strokeWidth="1.6" />
+          <path d="M 0 75 Q 50 65 100 80" fill="none" stroke="#FFFFFF" strokeWidth="1.6" />
+          <circle cx="50" cy="50" r="18" fill="none" stroke="rgba(90, 62, 140, 0.16)" strokeWidth="1.2" strokeDasharray="2 2" />
 
           {/* User Location Pulse Marker */}
           <g transform={`translate(${userPos.x}, ${userPos.y})`}>
-            <circle cx="0" cy="0" r="4.5" fill="rgba(16, 185, 129, 0.2)" className="animate-ping" />
-            <circle cx="0" cy="0" r="2.8" fill="#10b981" stroke="#ffffff" strokeWidth="0.8" />
-            <text x="0" y="-4.5" fill="#a7f3d0" fontSize="2.2" textAnchor="middle" fontWeight="bold">شما</text>
+            <circle cx="0" cy="0" r="4.5" fill="rgba(46, 53, 115, 0.18)" className="animate-ping" />
+            <circle cx="0" cy="0" r="2.6" fill="#2E3573" stroke="#ffffff" strokeWidth="0.8" />
+            <text x="0" y="-4.5" fill="#2E3573" fontSize="2.4" textAnchor="middle" fontWeight="bold">شما</text>
           </g>
 
-          {/* Connection Line between User and Active Salon */}
+          {/* Connection Line */}
           {activeSalon && (
             (() => {
               const salonPos = getPercentPos(activeSalon.latitude, activeSalon.longitude);
@@ -166,10 +154,10 @@ export const SalonMapView: React.FC<SalonMapViewProps> = ({
                   y1={userPos.y}
                   x2={salonPos.x}
                   y2={salonPos.y}
-                  stroke="#f59e0b"
+                  stroke="#5A3E8C"
                   strokeWidth="0.6"
                   strokeDasharray="1.5 1.5"
-                  opacity="0.7"
+                  opacity="0.65"
                 />
               );
             })()
@@ -187,26 +175,24 @@ export const SalonMapView: React.FC<SalonMapViewProps> = ({
                 className="cursor-pointer transition-transform hover:scale-125"
                 onClick={() => setActiveSalonId(salon.id)}
               >
-                {/* Marker Pin */}
                 <circle
                   cx="0"
                   cy="0"
                   r={isSelected ? 4.2 : 3.2}
-                  fill={isSelected ? '#f59e0b' : salon.gender === 'women' ? '#c084fc' : '#60a5fa'}
+                  fill={isSelected ? '#C8A262' : salon.gender === 'women' ? '#B76E79' : '#2E3573'}
                   stroke="#ffffff"
                   strokeWidth={isSelected ? 1.2 : 0.8}
                 />
-                <circle cx="0" cy="0" r="1.4" fill="#1e1b4b" />
+                <circle cx="0" cy="0" r="1.3" fill="#ffffff" />
 
-                {/* Text Label */}
                 <text
                   x="0"
-                  y="5.5"
-                  fill={isSelected ? '#fcd34d' : '#e2e8f0'}
-                  fontSize={isSelected ? '2.8' : '2.2'}
+                  y="5.8"
+                  fill={isSelected ? '#241C33' : '#4E4660'}
+                  fontSize={isSelected ? '2.7' : '2.1'}
                   textAnchor="middle"
                   fontWeight={isSelected ? 'bold' : 'normal'}
-                  className="pointer-events-none drop-shadow-md"
+                  className="pointer-events-none"
                 >
                   {salon.name.replace('سالن زیبایی ', '').replace('استودیو پیرایش آقایان ', '')}
                 </text>
@@ -217,42 +203,40 @@ export const SalonMapView: React.FC<SalonMapViewProps> = ({
 
         {/* Bottom Floating Salon Summary Card */}
         {activeSalon && (
-          <div className="absolute bottom-4 right-4 left-4 z-20 max-w-lg mx-auto bg-slate-900/95 backdrop-blur-md border border-white/15 rounded-2xl p-4 shadow-xl text-xs space-y-3">
-            {/* Top row */}
+          <div className="absolute bottom-4 right-4 left-4 z-20 max-w-lg mx-auto bg-white/95 backdrop-blur-md border border-[#EAE4F2] rounded-2xl p-4 shadow-lg text-xs space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl overflow-hidden bg-slate-800 shrink-0 border border-white/20">
+                <div className="w-12 h-12 rounded-xl overflow-hidden bg-[#F3EEF9] shrink-0 border border-[#EAE4F2]">
                   <img
-                    src={activeSalon.imageUrl}
+                    src={resolveSalonImage(activeSalon.imageUrl, activeSalon.gender)}
                     alt={activeSalon.name}
                     className="w-full h-full object-cover"
                   />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="font-extrabold text-sm text-white">
+                    <h3 className="font-extrabold text-sm text-[#241C33]">
                       {activeSalon.name}
                     </h3>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-amber-300 font-semibold">
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#F3EEF9] text-[#472C70] font-bold">
                       {activeSalon.gender === 'women' ? 'بانوان' : 'آقایان'}
                     </span>
                   </div>
-                  <div className="text-slate-300 text-[11px] flex items-center gap-1 mt-0.5">
-                    <MapPin className="w-3 h-3 text-amber-400" />
+                  <div className="text-[#645B75] text-[11px] flex items-center gap-1 mt-0.5">
+                    <MapPin className="w-3 h-3 text-[#C8A262]" />
                     <span>{activeSalon.city}، {activeSalon.district}</span>
                     <span>·</span>
-                    <span className="text-slate-400">مسئول: {activeSalon.ownerName}</span>
+                    <span>مسئول: {activeSalon.ownerName}</span>
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-1 bg-amber-400/20 text-amber-300 px-2 py-1 rounded-lg font-bold shrink-0">
-                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+              <div className="flex items-center gap-1 bg-[#FAF5EB] text-[#6E5120] px-2 py-1 rounded-lg font-bold shrink-0 border border-[#E5D7BC]">
+                <Star className="w-3.5 h-3.5 fill-[#C8A262] text-[#C8A262]" />
                 <span className="tabular-nums">{activeSalon.rating}</span>
               </div>
             </div>
 
-            {/* Calculated Distance & Travel Times */}
             {(() => {
               const distKm = calculateDistanceKm(
                 userLocation.lat,
@@ -263,41 +247,40 @@ export const SalonMapView: React.FC<SalonMapViewProps> = ({
               const travelTimes = estimateTravelTimes(distKm);
 
               return (
-                <div className="grid grid-cols-3 gap-2 bg-white/5 p-2 rounded-xl border border-white/10 text-center text-[11px]">
+                <div className="grid grid-cols-3 gap-2 bg-[#FAF8FB] p-2 rounded-xl border border-[#EAE4F2] text-center text-[11px]">
                   <div>
-                    <span className="text-slate-400 block text-[10px]">فاصله تخمینی:</span>
-                    <strong className="text-white font-bold tabular-nums">{distKm} کیلومتر</strong>
+                    <span className="text-[#645B75] block text-[10px]">فاصله تخمینی:</span>
+                    <strong className="text-[#241C33] font-bold tabular-nums">{distKm} کیلومتر</strong>
                   </div>
-                  <div className="border-r border-l border-white/10 px-1">
-                    <span className="text-slate-400 block text-[10px] flex items-center justify-center gap-1">
-                      <Car className="w-3 h-3 text-amber-300" />
+                  <div className="border-r border-l border-[#EAE4F2] px-1">
+                    <span className="text-[#645B75] block text-[10px] flex items-center justify-center gap-1">
+                      <Car className="w-3 h-3 text-[#472C70]" />
                       با خودرو:
                     </span>
-                    <strong className="text-amber-300 font-bold tabular-nums">حدود {travelTimes.carMinutes} دقیقه</strong>
+                    <strong className="text-[#472C70] font-bold tabular-nums">حدود {travelTimes.carMinutes} دقیقه</strong>
                   </div>
                   <div>
-                    <span className="text-slate-400 block text-[10px] flex items-center justify-center gap-1">
-                      <Footprints className="w-3 h-3 text-emerald-400" />
+                    <span className="text-[#645B75] block text-[10px] flex items-center justify-center gap-1">
+                      <Footprints className="w-3 h-3 text-[#2E3573]" />
                       پیاده‌روی:
                     </span>
-                    <strong className="text-emerald-300 font-bold tabular-nums">حدود {travelTimes.walkMinutes} دقیقه</strong>
+                    <strong className="text-[#2E3573] font-bold tabular-nums">حدود {travelTimes.walkMinutes} دقیقه</strong>
                   </div>
                 </div>
               );
             })()}
 
-            {/* Actions */}
             <div className="flex items-center gap-2 pt-1">
               <button
                 onClick={() => onBookSalon(activeSalon)}
-                className="flex-1 py-2 px-3 bg-[#f59e0b] hover:bg-amber-500 text-slate-950 font-bold rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5 shadow-sm"
+                className="flex-1 py-2 px-3 bg-[#472C70] hover:bg-[#5A3E8C] text-white font-bold rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
               >
-                <Calendar className="w-3.5 h-3.5" />
+                <Calendar className="w-3.5 h-3.5 text-[#E7D8B9]" />
                 <span>رزرو آنلاین نوبت</span>
               </button>
               <button
                 onClick={() => onSelectSalon(activeSalon)}
-                className="py-2 px-4 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-xl text-xs transition-colors"
+                className="py-2 px-4 bg-[#FAF8FB] hover:bg-[#F3EEF9] text-[#4E4660] border border-[#EAE4F2] font-semibold rounded-xl text-xs transition-colors cursor-pointer"
               >
                 مشاهده جزئیات
               </button>
@@ -307,12 +290,12 @@ export const SalonMapView: React.FC<SalonMapViewProps> = ({
       </div>
 
       {/* Footer Info Notice */}
-      <div className="px-4 py-2.5 bg-slate-950/90 border-t border-white/10 text-[11px] text-slate-400 flex items-center justify-between">
+      <div className="px-4 py-2.5 bg-white border-t border-[#EAE4F2] text-[11px] text-[#645B75] flex items-center justify-between">
         <span className="flex items-center gap-1.5">
-          <Info className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+          <Info className="w-3.5 h-3.5 text-[#C8A262] shrink-0" />
           <span>مسافت‌ها و زمان‌های رسیدن تقریبی و بر اساس محاسبات جغرافیایی هستند.</span>
         </span>
-        <span className="hidden sm:inline text-purple-300 font-medium">
+        <span className="hidden sm:inline text-[#472C70] font-semibold">
           مجموع {displayedSalons.length} سالن فعال در {activeCity}
         </span>
       </div>

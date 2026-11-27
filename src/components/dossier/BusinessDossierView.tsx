@@ -22,21 +22,33 @@ import {
   CheckCircle2,
   Quote,
   Flag,
-  Layers
+  Layers,
+  Gem,
+  Network,
+  LayoutGrid,
+  Coins,
+  GitCompare,
+  ArrowRight
 } from 'lucide-react';
 import {
   DOSSIER_SECTIONS,
   FRICTIONS_DATA,
   EIGHT_QUESTIONS_DATA,
   INTERVIEWS_DATA,
-  ROADMAP_ITEMS,
-  DossierSectionMeta
+  ROADMAP_ITEMS
 } from './dossierData';
+import { PHASE2_SECTIONS } from './phase2Data';
 import { IdeaClassificationFlow } from './IdeaClassificationFlow';
 import { TimeCostComparisonChart } from './TimeCostComparisonChart';
 import { CustomerJourneyRoad } from './CustomerJourneyRoad';
+import { DossierOverviewHub, AnyDossierSectionId } from './DossierOverviewHub';
+import { ValueAndSurplusView } from './ValueAndSurplusView';
+import { IntermediaryAnalysisView } from './IntermediaryAnalysisView';
+import { BusinessModelCanvasView } from './BusinessModelCanvasView';
+import { RevenueArchitectureView } from './RevenueArchitectureView';
+import { CompetitorMatrixView } from './CompetitorMatrixView';
 
-type SectionId = DossierSectionMeta['id'];
+type SectionId = AnyDossierSectionId;
 
 const SECTION_ICONS: Record<SectionId, React.ComponentType<{ className?: string }>> = {
   frictions: AlertTriangle,
@@ -45,8 +57,18 @@ const SECTION_ICONS: Record<SectionId, React.ComponentType<{ className?: string 
   'time-cost': Clock,
   validation: Users,
   journey: MapPin,
-  roadmap: Compass
+  roadmap: Compass,
+  'value-surplus': Gem,
+  intermediary: Network,
+  bmc: LayoutGrid,
+  revenue: Coins,
+  competitors: GitCompare
 };
+
+const ALL_SECTIONS = [
+  ...DOSSIER_SECTIONS.map((s) => ({ ...s, phaseLabel: 'فاز اول' as const })),
+  ...PHASE2_SECTIONS.map((s) => ({ ...s, phaseLabel: 'فاز دوم' as const }))
+];
 
 const FRICTION_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   'scattered-info': Search,
@@ -61,6 +83,7 @@ const toPersianDigits = (val: number | string) =>
   String(val).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
 
 export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoToMVP }) => {
+  const [viewMode, setViewMode] = useState<'hub' | 'detail'>('hub');
   const [activeSection, setActiveSection] = useState<SectionId>('frictions');
   const [selectedFrictionId, setSelectedFrictionId] = useState<string>(FRICTIONS_DATA[0].id);
 
@@ -79,22 +102,31 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
 
   const shouldReduceMotion = useReducedMotion();
 
-  const activeIndex = DOSSIER_SECTIONS.findIndex((s) => s.id === activeSection);
-  const currentMeta = DOSSIER_SECTIONS[activeIndex] || DOSSIER_SECTIONS[0];
+  const activeIndex = ALL_SECTIONS.findIndex((s) => s.id === activeSection);
+  const currentMeta = ALL_SECTIONS[activeIndex] || ALL_SECTIONS[0];
 
   const handleSelectSection = (id: SectionId) => {
     setActiveSection(id);
+    setViewMode('detail');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleBackToHub = () => {
+    setViewMode('hub');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handlePrevSection = () => {
     if (activeIndex > 0) {
-      setActiveSection(DOSSIER_SECTIONS[activeIndex - 1].id);
+      setActiveSection(ALL_SECTIONS[activeIndex - 1].id);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
   const handleNextSection = () => {
-    if (activeIndex < DOSSIER_SECTIONS.length - 1) {
-      setActiveSection(DOSSIER_SECTIONS[activeIndex + 1].id);
+    if (activeIndex < ALL_SECTIONS.length - 1) {
+      setActiveSection(ALL_SECTIONS[activeIndex + 1].id);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
@@ -153,31 +185,43 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
 
   return (
     <div dir="rtl" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-      {/* Executive Dossier Framing Banner (concise intro without recreating Section 1 landing) */}
-      <header className="rounded-3xl bg-gradient-to-l from-[#2a0e44] via-[#3b185f] to-[#2f124c] text-white p-5 sm:p-7 border border-purple-950/30 shadow-sm">
+      {/* Executive Dossier Framing Banner */}
+      <header className="rounded-3xl bg-gradient-to-l from-[#472C70] via-[#5A3E8C] to-[#2E3573] text-white p-5 sm:p-7 border border-[#39225C]/20 shadow-sm">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="space-y-2 max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[#f4d571] font-semibold">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[#E7D8B9] font-semibold">
               <Layers className="w-4 h-4" />
               <span>پرونده تحلیلی کسب‌وکار زیبانو</span>
-              <span className="text-purple-300/60" aria-hidden="true">·</span>
-              <span className="text-purple-100/90 tabular-nums">
-                بخش {currentMeta.number} از ۷
+              <span className="text-[#D8CCEC]/60" aria-hidden="true">·</span>
+              <span className="text-[#F3EEF9] tabular-nums">
+                {viewMode === 'hub'
+                  ? 'نمای جامع ۱۲ بخش (فاز اول و دوم)'
+                  : `${currentMeta.phaseLabel} · بخش ${currentMeta.number} از ۱۲`}
               </span>
             </div>
             <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white [text-wrap:balance]">
-              تحلیل مسئله، منطق کسب‌وکار، اعتبارسنجی و نقشه سفر کاربر
+              تحلیل مسئله، معماری ارزش، بوم کسب‌وکار و مدل درآمدی زیبانو
             </h1>
-            <p className="text-xs sm:text-sm text-purple-100/85 leading-relaxed">
-              این پرونده برای بررسی سریع منطق تجاری زیبانو طراحی شده است تا در هر بخش، ارتباط میان نیاز بازار، مرزبندی خدمات آنلاین و فیزیکی و مسیر عملیاتی سامانه به صورت تعاملی قابل ارزیابی باشد.
+            <p className="text-xs sm:text-sm text-[#F3EEF9]/90 leading-relaxed">
+              این پرونده شامل ۷ محور تحلیلی فاز اول (مسئله، هشت پرسش، مرزبندی و سفر کاربر) و ۵ محور فاز دوم (ارزش و مازاد اقتصادی، واسطه‌گری، بوم ۹بخشی، جریان درآمدی و ماتریس رقبا) به صورت تعاملی است.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            {viewMode === 'detail' && (
+              <button
+                type="button"
+                onClick={handleBackToHub}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 text-white border border-white/20 font-semibold text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <ArrowRight className="w-4 h-4" />
+                <span>معرفی پرونده (۱۲ کارت)</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={onGoToMVP}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#d4af37] hover:bg-[#e1be4c] text-[#2a0e44] font-bold text-xs sm:text-sm transition-colors shadow-sm cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#E7D8B9] hover:bg-[#EFE3CA] text-[#241C33] font-bold text-xs sm:text-sm transition-colors shadow-sm cursor-pointer whitespace-nowrap"
             >
               <span>ورود به سامانه عملیاتی (MVP)</span>
               <ArrowLeft className="w-4 h-4" />
@@ -186,101 +230,162 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
         </div>
       </header>
 
-      {/* Mobile Compact Section Selector */}
-      <div className="lg:hidden">
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
-          {DOSSIER_SECTIONS.map((sec) => {
-            const Icon = SECTION_ICONS[sec.id];
-            const isActive = sec.id === activeSection;
-            return (
+      {/* HUB OVERVIEW MODE (7 Phase 1 Cards + 5 Phase 2 Cards) */}
+      {viewMode === 'hub' ? (
+        <DossierOverviewHub onSelectSection={handleSelectSection} />
+      ) : (
+        <>
+          {/* Mobile Compact Section Selector */}
+          <div className="lg:hidden">
+            <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
               <button
-                key={sec.id}
                 type="button"
-                onClick={() => handleSelectSection(sec.id)}
-                className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
-                  isActive
-                    ? 'bg-[#2a0e44] text-white border-[#2a0e44] shadow-sm'
-                    : 'bg-white text-slate-700 border-purple-900/12 hover:bg-purple-50'
-                }`}
+                onClick={handleBackToHub}
+                className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-[#D8CCEC] bg-[#F3EEF9] text-[#472C70] cursor-pointer whitespace-nowrap"
               >
-                <Icon
-                  className={`w-3.5 h-3.5 ${
-                    isActive ? 'text-[#d4af37]' : 'text-[#3b185f]'
-                  }`}
-                />
-                <span className="tabular-nums">{sec.number}.</span>
-                <span>{sec.shortTitle}</span>
+                <LayoutGrid className="w-3.5 h-3.5" />
+                <span>همه کارت‌ها</span>
               </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Main Layout: Sticky Sidebar TOC + Interactive Content Surface */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Desktop Sidebar Navigation */}
-        <aside className="hidden lg:block lg:col-span-3 sticky top-24">
-          <nav
-            aria-label="فهرست بخش‌های پرونده تحلیلی"
-            className="rounded-2xl border border-purple-900/10 bg-white p-3 space-y-1"
-          >
-            <div className="px-3 py-2 text-[11px] font-bold text-slate-500 border-b border-slate-100 mb-1.5 flex items-center justify-between">
-              <span>فهرست پرونده (۷ بخش)</span>
-              <span className="tabular-nums text-[#3b185f]">{currentMeta.number}/۷</span>
-            </div>
-
-            {DOSSIER_SECTIONS.map((sec) => {
-              const Icon = SECTION_ICONS[sec.id];
-              const isActive = sec.id === activeSection;
-              return (
-                <button
-                  key={sec.id}
-                  type="button"
-                  onClick={() => handleSelectSection(sec.id)}
-                  className={`w-full text-right px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-xs font-semibold transition-all cursor-pointer ${
-                    isActive
-                      ? 'bg-[#2a0e44] text-white shadow-sm'
-                      : 'text-slate-700 hover:bg-purple-50/80 hover:text-[#2a0e44]'
-                  }`}
-                >
-                  <span
-                    className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 tabular-nums text-[11px] font-bold ${
+              {ALL_SECTIONS.map((sec) => {
+                const Icon = SECTION_ICONS[sec.id];
+                const isActive = sec.id === activeSection;
+                return (
+                  <button
+                    key={sec.id}
+                    type="button"
+                    onClick={() => handleSelectSection(sec.id)}
+                    className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                       isActive
-                        ? 'bg-[#d4af37] text-[#2a0e44]'
-                        : 'bg-purple-50 text-[#3b185f]'
+                        ? 'bg-[#472C70] text-white border-[#472C70] shadow-sm'
+                        : 'bg-white text-[#4E4660] border-[#EAE4F2] hover:bg-[#F3EEF9]'
                     }`}
                   >
-                    {sec.number}
-                  </span>
-                  <span className="flex-1 truncate">{sec.shortTitle}</span>
-                  <Icon
-                    className={`w-3.5 h-3.5 shrink-0 ${
-                      isActive ? 'text-[#f4d571]' : 'text-slate-400'
-                    }`}
-                  />
-                </button>
-              );
-            })}
-          </nav>
-        </aside>
-
-        {/* Active Section Workspace */}
-        <main className="lg:col-span-9 min-w-0">
-          <div className="rounded-3xl border border-purple-900/10 bg-white p-5 sm:p-7 space-y-6">
-            {/* Section Title Header */}
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-5 border-b border-purple-900/10">
-              <div className="space-y-1">
-                <div className="text-xs font-bold text-[#9a7414] tabular-nums">
-                  بخش {currentMeta.number} از ۷
-                </div>
-                <h2 className="text-lg sm:text-xl font-extrabold text-[#2a0e44]">
-                  {currentMeta.number}. {currentMeta.title}
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  {currentMeta.subtitle}
-                </p>
-              </div>
+                    <Icon
+                      className={`w-3.5 h-3.5 ${
+                        isActive ? 'text-[#E7D8B9]' : 'text-[#5A3E8C]'
+                      }`}
+                    />
+                    <span className="tabular-nums">{sec.number}.</span>
+                    <span>{sec.shortTitle}</span>
+                  </button>
+                );
+              })}
             </div>
+          </div>
+
+          {/* Main Layout: Sticky Sidebar TOC + Interactive Content Surface */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Desktop Sidebar Navigation */}
+            <aside className="hidden lg:block lg:col-span-3 sticky top-24">
+              <nav
+                aria-label="فهرست بخش‌های پرونده تحلیلی"
+                className="rounded-2xl border border-[#EAE4F2] bg-white p-3 space-y-1.5"
+              >
+                <button
+                  type="button"
+                  onClick={handleBackToHub}
+                  className="w-full px-3 py-2 rounded-xl bg-[#F3EEF9] hover:bg-[#EAE1F7] text-[#472C70] text-xs font-bold flex items-center justify-between transition-colors cursor-pointer mb-2"
+                >
+                  <span className="inline-flex items-center gap-1.5">
+                    <LayoutGrid className="w-3.5 h-3.5" />
+                    <span>صفحه معرفی پرونده</span>
+                  </span>
+                  <span className="tabular-nums text-[11px]">۱۲ کارت</span>
+                </button>
+
+                <div className="px-2.5 pt-1 pb-1 text-[11px] font-bold text-[#645B75] flex items-center justify-between">
+                  <span>فاز اول (۱ تا ۷)</span>
+                </div>
+
+                {ALL_SECTIONS.slice(0, 7).map((sec) => {
+                  const Icon = SECTION_ICONS[sec.id];
+                  const isActive = sec.id === activeSection;
+                  return (
+                    <button
+                      key={sec.id}
+                      type="button"
+                      onClick={() => handleSelectSection(sec.id)}
+                      className={`w-full text-right px-2.5 py-2 rounded-xl flex items-center gap-2 text-xs font-semibold transition-all cursor-pointer ${
+                        isActive
+                          ? 'bg-[#472C70] text-white shadow-sm'
+                          : 'text-[#4E4660] hover:bg-[#F3EEF9] hover:text-[#472C70]'
+                      }`}
+                    >
+                      <span
+                        className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 tabular-nums text-[10px] font-bold ${
+                          isActive
+                            ? 'bg-[#E7D8B9] text-[#241C33]'
+                            : 'bg-[#F3EEF9] text-[#472C70]'
+                        }`}
+                      >
+                        {sec.number}
+                      </span>
+                      <span className="flex-1 truncate">{sec.shortTitle}</span>
+                      <Icon
+                        className={`w-3.5 h-3.5 shrink-0 ${
+                          isActive ? 'text-[#E7D8B9]' : 'text-[#8F85A3]'
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+
+                <div className="px-2.5 pt-3 pb-1 text-[11px] font-bold text-[#9C7840] border-t border-[#EAE4F2] mt-2 flex items-center justify-between">
+                  <span>فاز دوم (۸ تا ۱۲)</span>
+                </div>
+
+                {ALL_SECTIONS.slice(7).map((sec) => {
+                  const Icon = SECTION_ICONS[sec.id];
+                  const isActive = sec.id === activeSection;
+                  return (
+                    <button
+                      key={sec.id}
+                      type="button"
+                      onClick={() => handleSelectSection(sec.id)}
+                      className={`w-full text-right px-2.5 py-2 rounded-xl flex items-center gap-2 text-xs font-semibold transition-all cursor-pointer ${
+                        isActive
+                          ? 'bg-[#472C70] text-white shadow-sm'
+                          : 'text-[#4E4660] hover:bg-[#F3EEF9] hover:text-[#472C70]'
+                      }`}
+                    >
+                      <span
+                        className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 tabular-nums text-[10px] font-bold ${
+                          isActive
+                            ? 'bg-[#E7D8B9] text-[#241C33]'
+                            : 'bg-[#F7F1E5] text-[#9C7840]'
+                        }`}
+                      >
+                        {sec.number}
+                      </span>
+                      <span className="flex-1 truncate">{sec.shortTitle}</span>
+                      <Icon
+                        className={`w-3.5 h-3.5 shrink-0 ${
+                          isActive ? 'text-[#E7D8B9]' : 'text-[#8F85A3]'
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </nav>
+            </aside>
+
+            {/* Active Section Workspace */}
+            <main className="lg:col-span-9 min-w-0">
+              <div className="rounded-3xl border border-[#EAE4F2] bg-white p-5 sm:p-7 space-y-6">
+                {/* Section Title Header */}
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-5 border-b border-[#EAE4F2]">
+                  <div className="space-y-1">
+                    <div className="text-xs font-bold text-[#9C7840] tabular-nums">
+                      {currentMeta.phaseLabel} · بخش {currentMeta.number} از ۱۲
+                    </div>
+                    <h2 className="text-lg sm:text-xl font-extrabold text-[#241C33]">
+                      {currentMeta.number}. {currentMeta.title}
+                    </h2>
+                    <p className="text-xs sm:text-sm text-[#4E4660] leading-relaxed">
+                      {currentMeta.subtitle}
+                    </p>
+                  </div>
+                </div>
 
             {/* Section Content Switcher */}
             <AnimatePresence mode="wait">
@@ -307,8 +412,8 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
                             whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
                             className={`text-right rounded-2xl p-4 border transition-colors flex flex-col justify-between gap-3 cursor-pointer ${
                               isSelected
-                                ? 'bg-[#2a0e44] text-white border-[#2a0e44] shadow-sm'
-                                : 'bg-[#FAF8F5] text-slate-800 border-purple-900/10 hover:border-[#3b185f]/35 hover:bg-purple-50/50'
+                                ? 'bg-[#472C70] text-white border-[#472C70] shadow-sm'
+                                : 'bg-[#FAF8FB] text-[#241C33] border-[#EAE4F2] hover:border-[#5A3E8C]/35 hover:bg-[#F3EEF9]/70'
                             }`}
                           >
                             <div className="flex items-start justify-between gap-2">
@@ -321,15 +426,15 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
                                 transition={{ duration: 0.25 }}
                                 className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                                   isSelected
-                                    ? 'bg-[#d4af37] text-[#2a0e44]'
-                                    : 'bg-white text-[#3b185f] border border-purple-900/10'
+                                    ? 'bg-[#E7D8B9] text-[#241C33]'
+                                    : 'bg-white text-[#472C70] border border-[#EAE4F2]'
                                 }`}
                               >
                                 <Icon className="w-4 h-4" />
                               </motion.div>
                               <span
                                 className={`text-[11px] font-bold tabular-nums ${
-                                  isSelected ? 'text-[#f4d571]' : 'text-slate-400'
+                                  isSelected ? 'text-[#E7D8B9]' : 'text-[#8F85A3]'
                                 }`}
                               >
                                 ایستگاه {item.num}
@@ -339,14 +444,14 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
                             <div className="space-y-1">
                               <h3
                                 className={`text-xs sm:text-sm font-bold leading-snug ${
-                                  isSelected ? 'text-white' : 'text-[#2a0e44]'
+                                  isSelected ? 'text-white' : 'text-[#241C33]'
                                 }`}
                               >
                                 {item.title}
                               </h3>
                               <p
                                 className={`text-[11px] leading-relaxed line-clamp-1 ${
-                                  isSelected ? 'text-purple-100/85' : 'text-slate-600'
+                                  isSelected ? 'text-[#F3EEF9]/90' : 'text-[#645B75]'
                                 }`}
                               >
                                 {item.shortSummary}
@@ -364,15 +469,15 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
                           key={`connector-${activeFriction.id}`}
                           d="M 120 0 L 120 26"
                           fill="none"
-                          stroke="#d4af37"
+                          stroke="#C8A262"
                           strokeWidth="2.5"
                           strokeDasharray="4 4"
                           initial={shouldReduceMotion ? { pathLength: 1 } : { pathLength: 0 }}
                           animate={{ pathLength: 1 }}
                           transition={{ duration: 0.3 }}
                         />
-                        <circle cx="120" cy="4" r="3.5" fill="#3b185f" />
-                        <circle cx="120" cy="24" r="4" fill="#d4af37" />
+                        <circle cx="120" cy="4" r="3.5" fill="#5A3E8C" />
+                        <circle cx="120" cy="24" r="4" fill="#C8A262" />
                       </svg>
                     </div>
 
@@ -384,14 +489,14 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
                         animate={{ opacity: 1, y: 0 }}
                         exit={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -4 }}
                         transition={{ duration: 0.18 }}
-                        className="rounded-2xl border border-purple-900/12 bg-[#FAF8F5] p-5 sm:p-6 space-y-5"
+                        className="rounded-2xl border border-[#EAE4F2] bg-[#FAF8FB] p-5 sm:p-6 space-y-5"
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-purple-900/10">
-                          <h4 className="text-sm sm:text-base font-extrabold text-[#2a0e44]">
+                        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#EAE4F2]">
+                          <h4 className="text-sm sm:text-base font-extrabold text-[#241C33]">
                             {activeFriction.num}. {activeFriction.title}
                           </h4>
                           {activeFriction.highlight && (
-                            <span className="text-[11px] font-bold text-[#9a7414] inline-flex items-center gap-1">
+                            <span className="text-[11px] font-bold text-[#9C7840] inline-flex items-center gap-1">
                               <Sparkles className="w-3.5 h-3.5" />
                               <span>نقطه تمایز کلیدی زیبانو</span>
                             </span>
@@ -400,21 +505,21 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
 
                         <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
                           {/* Problem + Impact with Hairline Divider */}
-                          <div className="md:col-span-7 divide-y divide-purple-900/10 space-y-4">
+                          <div className="md:col-span-7 divide-y divide-[#EAE4F2] space-y-4">
                             <div className="pb-4 space-y-1.5">
-                              <div className="text-xs font-bold text-slate-800">
+                              <div className="text-xs font-bold text-[#241C33]">
                                 شرح اصطکاک در بازار سنتی
                               </div>
-                              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                              <p className="text-xs sm:text-sm text-[#4E4660] leading-relaxed">
                                 {activeFriction.problemDetail}
                               </p>
                             </div>
 
                             <div className="pt-1 space-y-1.5">
-                              <div className="text-xs font-bold text-rose-800">
+                              <div className="text-xs font-bold text-[#9E4456]">
                                 پیامد برای مشتری یا سالن
                               </div>
-                              <p className="text-xs sm:text-sm text-rose-950/85 leading-relaxed">
+                              <p className="text-xs sm:text-sm text-[#7A3544] leading-relaxed">
                                 {activeFriction.impact}
                               </p>
                             </div>
@@ -423,14 +528,14 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
                           {/* Visual Horizontal Bridge + Solution */}
                           <div className="md:col-span-5 flex items-stretch gap-3">
                             <div className="hidden md:flex flex-col items-center justify-center shrink-0" aria-hidden="true">
-                              <div className="w-6 h-[2px] bg-[#d4af37]" />
+                              <div className="w-6 h-[2px] bg-[#C8A262]" />
                             </div>
-                            <div className="flex-1 rounded-2xl bg-[#2a0e44] text-white p-4 sm:p-5 flex flex-col justify-center space-y-2">
-                              <div className="text-xs font-bold text-[#f4d571] inline-flex items-center gap-1.5">
+                            <div className="flex-1 rounded-2xl bg-gradient-to-br from-[#472C70] to-[#2E3573] text-white p-4 sm:p-5 flex flex-col justify-center space-y-2">
+                              <div className="text-xs font-bold text-[#E7D8B9] inline-flex items-center gap-1.5">
                                 <CheckCircle2 className="w-4 h-4" />
                                 <span>پاسخ مستقیم زیبانو</span>
                               </div>
-                              <p className="text-xs sm:text-sm text-purple-50/95 leading-relaxed">
+                              <p className="text-xs sm:text-sm text-[#F3EEF9] leading-relaxed">
                                 {activeFriction.zibanoSolution}
                               </p>
                             </div>
@@ -445,17 +550,17 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
                 {activeSection === 'questions' && (
                   <div className="space-y-5">
                     {/* Truthful Viewed Questions Progress Bar */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-purple-900/10">
-                      <span className="text-xs text-slate-600">
+                    <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#EAE4F2]">
+                      <span className="text-xs text-[#645B75]">
                         روی هر پرسش کلیک کنید تا استدلال و جمع‌بندی آن را ببینید.
                       </span>
                       <div className="flex items-center gap-3">
-                        <span className="text-xs font-bold text-[#3b185f] tabular-nums">
+                        <span className="text-xs font-bold text-[#472C70] tabular-nums">
                           پرسش‌های بررسی‌شده: {toPersianDigits(viewedQuestions.length)} از ۸
                         </span>
-                        <div className="w-24 h-1.5 rounded-full bg-purple-100 overflow-hidden">
+                        <div className="w-24 h-1.5 rounded-full bg-[#EAE4F2] overflow-hidden">
                           <motion.div
-                            className="h-full w-full rounded-full bg-[#d4af37]"
+                            className="h-full w-full rounded-full bg-[#C8A262]"
                             style={{ transformOrigin: 'right center' }}
                             initial={false}
                             animate={{ scaleX: viewedQuestions.length / 8 }}
@@ -480,17 +585,17 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
                               onClick={() => handleSelectQuestion(q.num)}
                               className={`w-full text-right px-3.5 py-3 rounded-xl border flex items-center gap-3 transition-all cursor-pointer ${
                                 isActive
-                                  ? 'bg-[#2a0e44] text-white border-[#2a0e44] shadow-sm'
-                                  : 'bg-[#FAF8F5] text-slate-800 border-purple-900/10 hover:bg-purple-50/70'
+                                  ? 'bg-[#472C70] text-white border-[#472C70] shadow-sm'
+                                  : 'bg-[#FAF8FB] text-[#241C33] border-[#EAE4F2] hover:bg-[#F3EEF9]/70'
                               }`}
                             >
                               <span
                                 className={`w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-bold shrink-0 tabular-nums ${
                                   isActive
-                                    ? 'bg-[#d4af37] text-[#2a0e44]'
+                                    ? 'bg-[#E7D8B9] text-[#241C33]'
                                     : isViewed
-                                    ? 'bg-purple-100 text-[#3b185f]'
-                                    : 'bg-white text-slate-500 border border-slate-200'
+                                    ? 'bg-[#F3EEF9] text-[#472C70]'
+                                    : 'bg-white text-[#645B75] border border-[#EAE4F2]'
                                 }`}
                               >
                                 {toPersianDigits(q.num)}
@@ -515,19 +620,19 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
                               shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -4 }
                             }
                             transition={{ duration: 0.18 }}
-                            className="rounded-2xl border border-purple-900/12 bg-[#FAF8F5] p-5 sm:p-6 space-y-4"
+                            className="rounded-2xl border border-[#EAE4F2] bg-[#FAF8FB] p-5 sm:p-6 space-y-4"
                           >
-                            <div className="pb-3 border-b border-purple-900/10 space-y-1">
-                              <div className="text-[11px] font-bold text-[#9a7414] tabular-nums">
+                            <div className="pb-3 border-b border-[#EAE4F2] space-y-1">
+                              <div className="text-[11px] font-bold text-[#9C7840] tabular-nums">
                                 پرسش {toPersianDigits(activeQuestion.num)} از ۸ ·{' '}
                                 {activeQuestion.takeaway}
                               </div>
-                              <h3 className="text-base font-extrabold text-[#2a0e44]">
+                              <h3 className="text-base font-extrabold text-[#241C33]">
                                 {activeQuestion.title}
                               </h3>
                             </div>
 
-                            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                            <p className="text-xs sm:text-sm text-[#4E4660] leading-relaxed">
                               {activeQuestion.summary}
                             </p>
 
@@ -536,9 +641,9 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
                                 {activeQuestion.bullets.map((b, idx) => (
                                   <li
                                     key={idx}
-                                    className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed"
+                                    className="flex items-start gap-2.5 text-xs sm:text-sm text-[#4E4660] leading-relaxed"
                                   >
-                                    <span className="w-1.5 h-1.5 rounded-full bg-[#d4af37] mt-2 shrink-0" />
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[#C8A262] mt-2 shrink-0" />
                                     <span>{b}</span>
                                   </li>
                                 ))}
@@ -546,7 +651,7 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
                             )}
 
                             {activeQuestion.conclusion && (
-                              <div className="pt-3 border-t border-purple-900/10 text-xs font-bold text-[#3b185f]">
+                              <div className="pt-3 border-t border-[#EAE4F2] text-xs font-bold text-[#472C70]">
                                 جمع‌بندی: {activeQuestion.conclusion}
                               </div>
                             )}
@@ -564,8 +669,8 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
                             key={q.num}
                             className={`rounded-2xl border transition-colors ${
                               isOpen
-                                ? 'border-[#3b185f]/30 bg-[#FAF8F5]'
-                                : 'border-purple-900/10 bg-white'
+                                ? 'border-[#D8CCEC] bg-[#FAF8FB]'
+                                : 'border-[#EAE4F2] bg-white'
                             }`}
                           >
                             <button
@@ -578,22 +683,22 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
                                 <span
                                   className={`w-7 h-7 rounded-xl flex items-center justify-center text-xs font-bold shrink-0 tabular-nums ${
                                     isOpen
-                                      ? 'bg-[#2a0e44] text-[#f4d571]'
-                                      : 'bg-purple-100 text-[#3b185f]'
+                                      ? 'bg-[#472C70] text-[#E7D8B9]'
+                                      : 'bg-[#F3EEF9] text-[#472C70]'
                                   }`}
                                 >
                                   {toPersianDigits(q.num)}
                                 </span>
                                 <div className="min-w-0 space-y-0.5">
-                                  <div className="text-xs font-bold text-[#2a0e44]">
+                                  <div className="text-xs font-bold text-[#241C33]">
                                     {q.title}
                                   </div>
-                                  <div className="text-[11px] text-[#9a7414] font-medium truncate">
+                                  <div className="text-[11px] text-[#9C7840] font-medium truncate">
                                     {q.takeaway}
                                   </div>
                                 </div>
                               </div>
-                              <span className="shrink-0 text-slate-500">
+                              <span className="shrink-0 text-[#645B75]">
                                 {isOpen ? (
                                   <ChevronUp className="w-4 h-4" />
                                 ) : (
@@ -619,23 +724,23 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
                                   transition={{ duration: 0.2 }}
                                   className="overflow-hidden"
                                 >
-                                  <div className="px-4 pb-4 pt-1 pr-14 space-y-2.5 text-xs text-slate-700 leading-relaxed">
+                                  <div className="px-4 pb-4 pt-1 pr-14 space-y-2.5 text-xs text-[#4E4660] leading-relaxed">
                                     <p>{q.summary}</p>
                                     {q.bullets && q.bullets.length > 0 && (
                                       <ul className="space-y-1.5">
                                         {q.bullets.map((b, idx) => (
                                           <li
                                             key={idx}
-                                            className="flex items-start gap-2 text-xs text-slate-600"
+                                            className="flex items-start gap-2 text-xs text-[#645B75]"
                                           >
-                                            <span className="w-1.5 h-1.5 rounded-full bg-[#d4af37] mt-1.5 shrink-0" />
+                                            <span className="w-1.5 h-1.5 rounded-full bg-[#C8A262] mt-1.5 shrink-0" />
                                             <span>{b}</span>
                                           </li>
                                         ))}
                                       </ul>
                                     )}
                                     {q.conclusion && (
-                                      <div className="pt-1 text-xs font-semibold text-[#3b185f]">
+                                      <div className="pt-1 text-xs font-semibold text-[#472C70]">
                                         جمع‌بندی: {q.conclusion}
                                       </div>
                                     )}
@@ -659,15 +764,15 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
                 {/* SECTION 5: FIELD INTERVIEWS (FILTERABLE + STEPPING + EXPANDABLE INSIGHT) */}
                 {activeSection === 'validation' && (
                   <div className="space-y-5">
-                    <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-purple-900/10">
-                      <p className="text-xs text-slate-600">
+                    <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#EAE4F2]">
+                      <p className="text-xs text-[#645B75]">
                         یافته‌های ۵ مصاحبه اولیه (۳ مشتری و ۲ آرایشگر) پیش از طراحی نسخه عملیاتی:
                       </p>
 
                       <div
                         role="tablist"
                         aria-label="فیلتر مصاحبه‌شوندگان"
-                        className="inline-flex items-center p-1 rounded-xl bg-purple-50 border border-purple-900/10"
+                        className="inline-flex items-center p-1 rounded-xl bg-[#F3EEF9] border border-[#D8CCEC]"
                       >
                         {(
                           [
@@ -686,8 +791,8 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
                               onClick={() => handleFilterInterviews(tab.id)}
                               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                                 active
-                                  ? 'bg-[#2a0e44] text-white shadow-sm'
-                                  : 'text-slate-600 hover:text-[#2a0e44]'
+                                  ? 'bg-[#472C70] text-white shadow-sm'
+                                  : 'text-[#645B75] hover:text-[#472C70]'
                               }`}
                             >
                               {tab.label}
@@ -712,18 +817,18 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
                                 onClick={() => setSelectedInterviewId(rec.id)}
                                 className={`w-full text-right rounded-2xl p-3.5 border transition-all space-y-1 cursor-pointer ${
                                   isSelected
-                                    ? 'bg-[#2a0e44] text-white border-[#2a0e44] shadow-sm'
-                                    : 'bg-[#FAF8F5] text-slate-800 border-purple-900/10 hover:bg-purple-50/70'
+                                    ? 'bg-[#472C70] text-white border-[#472C70] shadow-sm'
+                                    : 'bg-[#FAF8FB] text-[#241C33] border-[#EAE4F2] hover:bg-[#F3EEF9]/70'
                                 }`}
                               >
                                 <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
                                   <span
                                     className={
                                       isSelected
-                                        ? 'text-[#f4d571]'
+                                        ? 'text-[#E7D8B9]'
                                         : isBarber
-                                        ? 'text-[#9a7414]'
-                                        : 'text-[#3b185f]'
+                                        ? 'text-[#9C7840]'
+                                        : 'text-[#472C70]'
                                     }
                                   >
                                     {rec.speaker}
@@ -731,7 +836,7 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
                                 </div>
                                 <div
                                   className={`text-xs font-semibold ${
-                                    isSelected ? 'text-white' : 'text-slate-700'
+                                    isSelected ? 'text-white' : 'text-[#4E4660]'
                                   }`}
                                 >
                                   {rec.needTag}
@@ -754,14 +859,14 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
                                 shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -4 }
                               }
                               transition={{ duration: 0.18 }}
-                              className="rounded-2xl border border-purple-900/12 bg-[#FAF8F5] p-5 sm:p-6 space-y-4"
+                              className="rounded-2xl border border-[#EAE4F2] bg-[#FAF8FB] p-5 sm:p-6 space-y-4"
                             >
-                              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-purple-900/10">
+                              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#EAE4F2]">
                                 <div className="space-y-0.5">
-                                  <div className="text-xs font-bold text-[#3b185f]">
+                                  <div className="text-xs font-bold text-[#472C70]">
                                     {activeInterview.speaker}
                                   </div>
-                                  <div className="text-[11px] font-medium text-[#9a7414]">
+                                  <div className="text-[11px] font-medium text-[#9C7840]">
                                     محور اصلی: {activeInterview.needTag}
                                   </div>
                                 </div>
@@ -772,11 +877,11 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
                                     onClick={handlePrevInterview}
                                     disabled={activeInterviewIndex === 0}
                                     aria-label="مصاحبه قبلی"
-                                    className="p-2 rounded-xl border border-purple-900/15 bg-white text-[#2a0e44] hover:bg-purple-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                                    className="p-2 rounded-xl border border-[#D8CCEC] bg-white text-[#472C70] hover:bg-[#F3EEF9] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                                   >
                                     <ChevronRight className="w-4 h-4" />
                                   </button>
-                                  <span className="text-[11px] font-bold text-slate-600 px-1.5 tabular-nums">
+                                  <span className="text-[11px] font-bold text-[#645B75] px-1.5 tabular-nums">
                                     {toPersianDigits(activeInterviewIndex + 1)}/
                                     {toPersianDigits(filteredInterviews.length)}
                                   </span>
@@ -787,15 +892,15 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
                                       activeInterviewIndex === filteredInterviews.length - 1
                                     }
                                     aria-label="مصاحبه بعدی"
-                                    className="p-2 rounded-xl border border-purple-900/15 bg-white text-[#2a0e44] hover:bg-purple-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                                    className="p-2 rounded-xl border border-[#D8CCEC] bg-white text-[#472C70] hover:bg-[#F3EEF9] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                                   >
                                     <ChevronLeft className="w-4 h-4" />
                                   </button>
                                 </div>
                               </div>
 
-                              <blockquote className="text-xs sm:text-sm text-slate-800 leading-relaxed flex items-start gap-2.5 bg-white rounded-xl p-4 border border-purple-900/10">
-                                <Quote className="w-4 h-4 text-[#d4af37] shrink-0 mt-1" />
+                              <blockquote className="text-xs sm:text-sm text-[#241C33] leading-relaxed flex items-start gap-2.5 bg-white rounded-xl p-4 border border-[#EAE4F2]">
+                                <Quote className="w-4 h-4 text-[#C8A262] shrink-0 mt-1" />
                                 <span>{activeInterview.quote}</span>
                               </blockquote>
 
@@ -807,7 +912,7 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
                                     setExpandedInterviewNote((prev) => !prev)
                                   }
                                   aria-expanded={expandedInterviewNote}
-                                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#3b185f] hover:text-[#2a0e44] cursor-pointer"
+                                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#5A3E8C] hover:text-[#472C70] cursor-pointer"
                                 >
                                   <span>نتیجه تحلیلی مصاحبه</span>
                                   {expandedInterviewNote ? (
@@ -834,7 +939,7 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
                                       transition={{ duration: 0.18 }}
                                       className="overflow-hidden"
                                     >
-                                      <p className="mt-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                      <p className="mt-2 text-xs sm:text-sm text-[#4E4660] leading-relaxed">
                                         {activeInterview.keyInsight}
                                       </p>
                                     </motion.div>
@@ -858,7 +963,7 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
                     {/* Vertical Milestone Timeline */}
                     <div className="lg:col-span-7 relative pr-4 space-y-3">
                       <div
-                        className="absolute right-[19px] top-4 bottom-4 w-[2px] bg-purple-100"
+                        className="absolute right-[19px] top-4 bottom-4 w-[2px] bg-[#EAE4F2]"
                         aria-hidden="true"
                       />
                       {ROADMAP_ITEMS.map((item) => {
@@ -873,8 +978,8 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
                             <span
                               className={`relative z-10 w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 mt-1 transition-all tabular-nums border-2 ${
                                 isSelected
-                                  ? 'bg-[#2a0e44] text-[#f4d571] border-[#d4af37] scale-110 shadow-sm'
-                                  : 'bg-white text-[#3b185f] border-purple-200 group-hover:border-[#3b185f]'
+                                  ? 'bg-[#472C70] text-[#E7D8B9] border-[#C8A262] scale-110 shadow-sm'
+                                  : 'bg-white text-[#472C70] border-[#D8CCEC] group-hover:border-[#5A3E8C]'
                               }`}
                             >
                               {item.num}
@@ -883,21 +988,21 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
                             <div
                               className={`flex-1 rounded-2xl p-4 border transition-all space-y-1 ${
                                 isSelected
-                                  ? 'bg-[#2a0e44] text-white border-[#2a0e44] shadow-sm'
-                                  : 'bg-[#FAF8F5] text-slate-800 border-purple-900/10 hover:border-[#3b185f]/35'
+                                  ? 'bg-[#472C70] text-white border-[#472C70] shadow-sm'
+                                  : 'bg-[#FAF8FB] text-[#241C33] border-[#EAE4F2] hover:border-[#5A3E8C]/35'
                               }`}
                             >
                               <div className="flex items-center justify-between text-[11px] font-bold">
                                 <span
                                   className={
-                                    isSelected ? 'text-[#f4d571]' : 'text-[#9a7414]'
+                                    isSelected ? 'text-[#E7D8B9]' : 'text-[#9C7840]'
                                   }
                                 >
                                   {item.phase}
                                 </span>
                                 <span
                                   className={
-                                    isSelected ? 'text-purple-200' : 'text-slate-400'
+                                    isSelected ? 'text-[#D8CCEC]' : 'text-[#8F85A3]'
                                   }
                                 >
                                   برنامه آتی
@@ -905,14 +1010,14 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
                               </div>
                               <h4
                                 className={`text-xs sm:text-sm font-bold leading-snug ${
-                                  isSelected ? 'text-white' : 'text-[#2a0e44]'
+                                  isSelected ? 'text-white' : 'text-[#241C33]'
                                 }`}
                               >
                                 {item.title}
                               </h4>
                               <p
                                 className={`text-[11px] leading-relaxed ${
-                                  isSelected ? 'text-purple-100/85' : 'text-slate-600'
+                                  isSelected ? 'text-[#F3EEF9]/90' : 'text-[#645B75]'
                                 }`}
                               >
                                 {item.summary}
@@ -936,65 +1041,80 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
                             shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -4 }
                           }
                           transition={{ duration: 0.18 }}
-                          className="rounded-2xl border border-purple-900/12 bg-white p-5 space-y-4"
+                          className="rounded-2xl border border-[#EAE4F2] bg-white p-5 space-y-4"
                         >
-                          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#9a7414]">
+                          <div className="flex items-center justify-between pb-3 border-b border-[#EAE4F2]">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#9C7840]">
                               <Flag className="w-3.5 h-3.5" />
                               <span>{activeMilestone.phase}</span>
                             </span>
-                            <span className="text-[11px] font-medium text-slate-500">
+                            <span className="text-[11px] font-medium text-[#645B75]">
                               در برنامه توسعه آتی
                             </span>
                           </div>
 
                           <div className="space-y-2">
-                            <h4 className="text-base font-extrabold text-[#2a0e44]">
+                            <h4 className="text-base font-extrabold text-[#241C33]">
                               {activeMilestone.num}. {activeMilestone.title}
                             </h4>
-                            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            <p className="text-xs sm:text-sm text-[#4E4660] leading-relaxed">
                               {activeMilestone.scopeDetail}
                             </p>
                           </div>
                         </motion.div>
                       </AnimatePresence>
 
-                      <div className="rounded-2xl bg-amber-50/90 border border-amber-200/80 p-4 text-xs text-amber-950 leading-relaxed">
-                        <strong className="text-[#2a0e44]">چشم‌انداز زیبانو:</strong>{' '}
+                      <div className="rounded-2xl bg-[#F7F1E5] border border-[#E7D8B9] p-4 text-xs text-[#6D4E1D] leading-relaxed">
+                        <strong className="text-[#241C33]">چشم‌انداز زیبانو:</strong>{' '}
                         تبدیل شدن به مرجع معتبر ارزیابی کیفیت، شفافیت قیمت و نوبت‌دهی خدمات مراقبت و زیبایی؛ همراه با آزمایش واقعی جریان اصلی از طریق نسخه عملیاتی فعلی (MVP).
                       </div>
                     </div>
                   </div>
                 )}
+
+                {/* SECTION 8 (PHASE 2): VALUE & CONSUMER/SUPPLIER SURPLUS */}
+                {activeSection === 'value-surplus' && <ValueAndSurplusView />}
+
+                {/* SECTION 9 (PHASE 2): INTERMEDIARY ROLE & 4 FUNCTIONS */}
+                {activeSection === 'intermediary' && <IntermediaryAnalysisView />}
+
+                {/* SECTION 10 (PHASE 2): 9-BLOCK BUSINESS MODEL CANVAS */}
+                {activeSection === 'bmc' && <BusinessModelCanvasView />}
+
+                {/* SECTION 11 (PHASE 2): REVENUE ARCHITECTURE & ECONOMIC JUSTIFICATION */}
+                {activeSection === 'revenue' && <RevenueArchitectureView />}
+
+                {/* SECTION 12 (PHASE 2): COMPETITOR MATRIX */}
+                {activeSection === 'competitors' && <CompetitorMatrixView />}
               </motion.div>
             </AnimatePresence>
 
             {/* Footer Section Navigation */}
-            <div className="pt-5 border-t border-purple-900/10 flex flex-wrap items-center justify-between gap-3">
+            <div className="pt-5 border-t border-[#EAE4F2] flex flex-wrap items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={handlePrevSection}
                 disabled={activeIndex === 0}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-purple-900/15 bg-white text-[#2a0e44] hover:bg-purple-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-[#D8CCEC] bg-white text-[#472C70] hover:bg-[#F3EEF9] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
               >
                 <ChevronRight className="w-4 h-4" />
                 <span>بخش قبلی</span>
               </button>
 
-              {activeIndex < DOSSIER_SECTIONS.length - 1 ? (
+              {activeIndex < ALL_SECTIONS.length - 1 ? (
                 <button
                   type="button"
                   onClick={handleNextSection}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#2a0e44] text-white hover:bg-[#3b185f] transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#472C70] text-white hover:bg-[#5A3E8C] transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <span>بخش بعدی: {DOSSIER_SECTIONS[activeIndex + 1].shortTitle}</span>
+                  <span>بخش بعدی: {ALL_SECTIONS[activeIndex + 1].shortTitle}</span>
                   <ChevronLeft className="w-4 h-4" />
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={onGoToMVP}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-[#d4af37] text-[#2a0e44] hover:bg-[#e1be4c] transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-[#E7D8B9] text-[#241C33] hover:bg-[#EFE3CA] transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <span>آزمایش جریان عملیاتی در MVP</span>
                   <ArrowLeft className="w-4 h-4" />
@@ -1004,6 +1124,8 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
           </div>
         </main>
       </div>
+        </>
+      )}
     </div>
   );
 };
