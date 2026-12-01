@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Salon } from '../../types';
 import { SalonCard } from '../common/SalonCard';
+import { SalonMapView } from '../common/SalonMapView';
 import { IRAN_CITIES, SERVICE_CATEGORIES } from '../../data/mockData';
 import {
   Search,
@@ -9,7 +10,9 @@ import {
   Home,
   X,
   SlidersHorizontal,
-  RotateCcw
+  RotateCcw,
+  Map as MapIcon,
+  Grid
 } from 'lucide-react';
 
 interface SearchViewProps {
@@ -41,6 +44,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
   const [priceLevel, setPriceLevel] = useState<string>('all');
   const [homeServiceOnly, setHomeServiceOnly] = useState<boolean>(initialFilters?.homeServiceOnly || false);
   const [sortBy, setSortBy] = useState<'rating' | 'priceAsc' | 'priceDesc' | 'reviews'>('rating');
+  const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
   const handleResetFilters = () => {
@@ -117,7 +121,34 @@ export const SearchView: React.FC<SearchViewProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="inline-flex items-center gap-1 p-1 bg-white border border-[#E5DFF0] rounded-xl shadow-xs">
+            <button
+              type="button"
+              onClick={() => setViewMode('grid')}
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer ${
+                viewMode === 'grid'
+                  ? 'bg-[#472C70] text-white'
+                  : 'text-[#645B75] hover:text-[#241C33]'
+              }`}
+            >
+              <Grid className="w-3.5 h-3.5" />
+              <span>کارت‌ها</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('map')}
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer ${
+                viewMode === 'map'
+                  ? 'bg-[#472C70] text-white'
+                  : 'text-[#645B75] hover:text-[#241C33]'
+              }`}
+            >
+              <MapIcon className="w-3.5 h-3.5" />
+              <span>نقشه</span>
+            </button>
+          </div>
+
           <button
             onClick={() => setMobileFilterOpen(true)}
             className="lg:hidden px-3 py-2 rounded-xl bg-white border border-[#E5DFF0] text-xs font-semibold text-[#472C70] flex items-center gap-1.5 shadow-xs cursor-pointer"
@@ -284,7 +315,19 @@ export const SearchView: React.FC<SearchViewProps> = ({
             )}
           </div>
 
-          {filteredSalons.length > 0 ? (
+          {viewMode === 'map' ? (
+            <SalonMapView
+              salons={filteredSalons}
+              initialCity={city}
+              initialGender={gender}
+              cityOptions={IRAN_CITIES}
+              onCityFilterChange={setCity}
+              onGenderFilterChange={setGender}
+              onResetParentFilters={handleResetFilters}
+              onSelectSalon={onSelectSalon}
+              onBookSalon={onBookSalon}
+            />
+          ) : filteredSalons.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
               {filteredSalons.map((salon) => (
                 <SalonCard

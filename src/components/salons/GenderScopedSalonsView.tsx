@@ -392,6 +392,12 @@ export const GenderScopedSalonsView: React.FC<GenderScopedSalonsViewProps> = ({
             {viewMode === 'map' ? (
               <SalonMapView
                 salons={filteredSalons}
+                initialCity={city}
+                initialDistrict={district}
+                lockedGender={gender}
+                cityOptions={IRAN_CITIES}
+                onCityFilterChange={setCity}
+                onResetParentFilters={handleResetFilters}
                 onSelectSalon={onSelectSalon}
                 onBookSalon={onBookSalon}
               />

@@ -915,3 +915,77 @@ export function estimateTravelTimes(distanceKm: number): { carMinutes: number; w
   const walkMinutes = Math.max(5, Math.round((distanceKm / 4.5) * 60));
   return { carMinutes, walkMinutes };
 }
+
+export function normalizePersianText(value?: string): string {
+  if (!value) return '';
+  return value
+    .replace(/ي/g, 'ی')
+    .replace(/ى/g, 'ی')
+    .replace(/ك/g, 'ک')
+    .replace(/ة/g, 'ه')
+    .replace(/\u200c/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+// Experimental sample coordinates per city for demo fallback if any salon lacks coordinates
+export const CITY_SAMPLE_COORDINATES: Record<string, { lat: number; lng: number }> = {
+  'یزد': { lat: 31.8600, lng: 54.3600 },
+  'تهران': { lat: 35.7540, lng: 51.3970 },
+  'اصفهان': { lat: 32.6539, lng: 51.6660 },
+  'شیراز': { lat: 29.6180, lng: 52.5310 },
+  'مشهد': { lat: 36.2972, lng: 59.6067 },
+  'تبریز': { lat: 38.0792, lng: 46.2887 },
+  'کرمان': { lat: 30.2839, lng: 57.0834 }
+};
+
+export function resolveSalonCoordinates(
+  salon: Salon,
+  index = 0
+): { lat: number; lng: number; isSampleFallback: boolean } {
+  const latNum = Number(salon.latitude);
+  const lngNum = Number(salon.longitude);
+
+  if (
+    Number.isFinite(latNum) &&
+    Number.isFinite(lngNum) &&
+    latNum >= -90 &&
+    latNum <= 90 &&
+    lngNum >= -180 &&
+    lngNum <= 180 &&
+    !(latNum === 0 && lngNum === 0)
+  ) {
+    return { lat: latNum, lng: lngNum, isSampleFallback: false };
+  }
+
+  const initialMatch = INITIAL_SALONS.find((s) => s.id === salon.id);
+  if (
+    initialMatch &&
+    Number.isFinite(initialMatch.latitude) &&
+    Number.isFinite(initialMatch.longitude)
+  ) {
+    return {
+      lat: initialMatch.latitude,
+      lng: initialMatch.longitude,
+      isSampleFallback: true
+    };
+  }
+
+  const normalizedCity = normalizePersianText(salon.city);
+  const matchedCityKey = Object.keys(CITY_SAMPLE_COORDINATES).find(
+    (k) => normalizePersianText(k) === normalizedCity
+  );
+  const base = matchedCityKey
+    ? CITY_SAMPLE_COORDINATES[matchedCityKey]
+    : CITY_SAMPLE_COORDINATES['یزد'];
+
+  // Tiny deterministic offset so multiple fallback salons in one city remain clickable
+  const offset = (index % 5) * 0.004;
+  return {
+    lat: Number((base.lat + offset).toFixed(4)),
+    lng: Number((base.lng + offset).toFixed(4)),
+    isSampleFallback: true
+  };
+}
+

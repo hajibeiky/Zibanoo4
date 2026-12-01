@@ -7,7 +7,7 @@ import {
   UserAccount,
   PortfolioItem
 } from './types';
-import { INITIAL_SALONS, INITIAL_BOOKINGS } from './data/mockData';
+import { INITIAL_SALONS, INITIAL_BOOKINGS, resolveSalonCoordinates } from './data/mockData';
 import { Navbar } from './components/common/Navbar';
 import { MobileBottomNav } from './components/common/MobileBottomNav';
 import { HomeView } from './components/home/HomeView';
@@ -34,11 +34,23 @@ const GUEST_ALLOWED_VIEWS: ActiveView[] = ['home', 'dossier', 'role-select'];
 const BARBER_ALLOWED_VIEWS: ActiveView[] = ['barber-panel', 'home', 'dossier'];
 
 export default function App() {
-  // Salons state with LocalStorage persistence
+  // Salons state with LocalStorage persistence (safe fallback & coordinate normalization)
   const [salons, setSalons] = useState<Salon[]>(() => {
     try {
       const saved = localStorage.getItem(LOCAL_STORAGE_SALONS_KEY);
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed.map((item: Salon, idx: number) => {
+            const coords = resolveSalonCoordinates(item, idx);
+            return {
+              ...item,
+              latitude: coords.lat,
+              longitude: coords.lng
+            };
+          });
+        }
+      }
     } catch (e) {
       console.warn('LocalStorage error reading salons:', e);
     }
