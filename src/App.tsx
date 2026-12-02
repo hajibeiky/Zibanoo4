@@ -26,6 +26,7 @@ import { BeautySimulatorModal } from './components/simulator/BeautySimulatorModa
 import { Info, X } from 'lucide-react';
 
 const LOCAL_STORAGE_SALONS_KEY = 'zibano_salons_v1';
+const LOCAL_STORAGE_PORTFOLIO_MIGRATED_KEY = 'zibano_portfolio_v2_migrated';
 const LOCAL_STORAGE_BOOKINGS_KEY = 'zibano_bookings_v1';
 const LOCAL_STORAGE_COMPARE_KEY = 'zibano_compare_v1';
 const LOCAL_STORAGE_ACCOUNT_KEY = 'zibano_account_v1';
@@ -34,21 +35,38 @@ const GUEST_ALLOWED_VIEWS: ActiveView[] = ['home', 'dossier', 'role-select'];
 const BARBER_ALLOWED_VIEWS: ActiveView[] = ['barber-panel', 'home', 'dossier'];
 
 export default function App() {
-  // Salons state with LocalStorage persistence (safe fallback & coordinate normalization)
+  // Salons state with LocalStorage persistence (safe fallback, coordinate normalization, and v2 portfolio image sync)
   const [salons, setSalons] = useState<Salon[]>(() => {
     try {
       const saved = localStorage.getItem(LOCAL_STORAGE_SALONS_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed.map((item: Salon, idx: number) => {
+          const needsPortfolioMigration = !localStorage.getItem(LOCAL_STORAGE_PORTFOLIO_MIGRATED_KEY);
+          const migrated = parsed.map((item: Salon, idx: number) => {
             const coords = resolveSalonCoordinates(item, idx);
+            let portfolio = item.portfolio || [];
+            if (needsPortfolioMigration) {
+              const seedSalon = INITIAL_SALONS.find(s => s.id === item.id);
+              if (seedSalon) {
+                const seedById = new Map(seedSalon.portfolio.map(p => [p.id, p]));
+                const updatedExisting = portfolio.map(p => seedById.get(p.id) || p);
+                const existingIds = new Set(updatedExisting.map(p => p.id));
+                const missingSeeds = seedSalon.portfolio.filter(p => !existingIds.has(p.id));
+                portfolio = [...updatedExisting, ...missingSeeds];
+              }
+            }
             return {
               ...item,
+              portfolio,
               latitude: coords.lat,
               longitude: coords.lng
             };
           });
+          if (needsPortfolioMigration) {
+            localStorage.setItem(LOCAL_STORAGE_PORTFOLIO_MIGRATED_KEY, '1');
+          }
+          return migrated;
         }
       }
     } catch (e) {
@@ -184,7 +202,28 @@ export default function App() {
     }
   }, [currentUser]);
 
-  // Strict render/state-level role access normalization
+  // Strict gender scoping for logged-in customers (women see only women/both; men see only men/both)
+  const customerAllowedGender: 'women' | 'men' | null =
+    currentUser?.role === 'customer'
+      ? currentUser.gender === 'men'
+        ? 'men'
+        : 'women'
+      : null;
+
+  const isSalonAllowedForCustomer = (salon: Salon | null | undefined): boolean => {
+    if (!salon) return false;
+    if (!customerAllowedGender) return true;
+    return salon.gender === customerAllowedGender || salon.gender === 'both';
+  };
+
+  const customerScopedSalons = useMemo(() => {
+    if (!customerAllowedGender) return salons;
+    return salons.filter(
+      s => s.gender === customerAllowedGender || s.gender === 'both'
+    );
+  }, [salons, customerAllowedGender]);
+
+  // Strict render/state-level role & gender access normalization
   useEffect(() => {
     if (!currentUser) {
       if (!GUEST_ALLOWED_VIEWS.includes(activeView)) {
@@ -200,10 +239,50 @@ export default function App() {
       return;
     }
 
-    if (currentUser.role === 'customer' && activeView === 'barber-panel') {
-      setActiveView('customer-home');
+    if (currentUser.role === 'customer') {
+      const expectedSalonsView: ActiveView =
+        customerAllowedGender === 'men' ? 'men-salons' : 'women-salons';
+      const forbiddenSalonsView: ActiveView =
+        customerAllowedGender === 'men' ? 'women-salons' : 'men-salons';
+
+      if (activeView === 'barber-panel') {
+        setActiveView('customer-home');
+        return;
+      }
+
+      if (activeView === forbiddenSalonsView) {
+        setActiveView(expectedSalonsView);
+        return;
+      }
+
+      if (activeView === 'salon-detail' && selectedSalon && !isSalonAllowedForCustomer(selectedSalon)) {
+        setSelectedSalon(null);
+        setActiveView(expectedSalonsView);
+      }
     }
-  }, [currentUser, activeView]);
+  }, [currentUser, activeView, customerAllowedGender, selectedSalon]);
+
+  // Keep compare list, selected salon, and open modals strictly within logged-in customer's gender scope
+  useEffect(() => {
+    if (!customerAllowedGender) return;
+    const allowedIds = new Set(customerScopedSalons.map(s => s.id));
+    setComparedSalonIds(prev => {
+      const next = prev.filter(id => allowedIds.has(id));
+      return next.length === prev.length ? prev : next;
+    });
+    if (selectedSalon && !allowedIds.has(selectedSalon.id)) {
+      setSelectedSalon(null);
+    }
+    if (bookingModal.isOpen && bookingModal.salon && !allowedIds.has(bookingModal.salon.id)) {
+      setBookingModal({ isOpen: false, salon: null });
+    }
+    if (simulatorModal.isOpen && simulatorModal.salon && !allowedIds.has(simulatorModal.salon.id)) {
+      setSimulatorModal(prev => ({
+        ...prev,
+        salon: customerScopedSalons[0] || null
+      }));
+    }
+  }, [customerAllowedGender, customerScopedSalons]);
 
   // Strictly isolated customer bookings
   const myBookings = useMemo(() => {
@@ -257,15 +336,35 @@ export default function App() {
       return;
     }
 
+    if (customerAllowedGender === 'men' && view === 'women-salons') {
+      setLastListingView('men-salons');
+      setAccessNotice(null);
+      setActiveView('men-salons');
+      return;
+    }
+
+    if (customerAllowedGender === 'women' && view === 'men-salons') {
+      setLastListingView('women-salons');
+      setAccessNotice(null);
+      setActiveView('women-salons');
+      return;
+    }
+
     if (view === 'simulator') {
       const preferredSalon =
-        salons.find(s => s.gender === currentUser.gender) || salons[0] || null;
+        (selectedSalon && isSalonAllowedForCustomer(selectedSalon) ? selectedSalon : null) ||
+        customerScopedSalons[0] ||
+        null;
       setSimulatorModal({ isOpen: true, salon: preferredSalon });
       return;
     }
 
     if (view === 'search') {
-      setSearchFilters(extra || {});
+      const nextFilters = { ...(extra || {}) };
+      if (customerAllowedGender) {
+        nextFilters.gender = customerAllowedGender;
+      }
+      setSearchFilters(nextFilters);
     }
 
     if (['customer-home', 'women-salons', 'men-salons', 'search', 'compare'].includes(view)) {
@@ -284,6 +383,9 @@ export default function App() {
     }
     if (currentUser.role === 'barber') {
       showToast('امکان مقایسه سالن‌ها فقط در فضای کاربری مشتریان فعال است.');
+      return;
+    }
+    if (!isSalonAllowedForCustomer(salon)) {
       return;
     }
 
@@ -315,6 +417,9 @@ export default function App() {
     }
     if (currentUser.role === 'barber') {
       showToast('برای رزرو نوبت از سالن‌ها، لطفاً با حساب کاربری مشتری وارد شوید.');
+      return;
+    }
+    if (!isSalonAllowedForCustomer(salon)) {
       return;
     }
 
@@ -381,6 +486,9 @@ export default function App() {
       showToast('در حال حاضر در نقش آرایشگر هستید؛ برای مشاهده صفحات مشتریان، از حساب خود خارج شوید.');
       return;
     }
+    if (!isSalonAllowedForCustomer(salon)) {
+      return;
+    }
 
     if (['customer-home', 'women-salons', 'men-salons', 'search', 'compare'].includes(activeView)) {
       setLastListingView(activeView);
@@ -403,7 +511,10 @@ export default function App() {
 
     setSimulatorModal({
       isOpen: true,
-      salon: selectedSalon || salons.find(s => s.gender === currentUser.gender) || salons[0],
+      salon:
+        (selectedSalon && isSalonAllowedForCustomer(selectedSalon) ? selectedSalon : null) ||
+        customerScopedSalons[0] ||
+        null,
       preselectedStyle: item
     });
   };
@@ -412,6 +523,16 @@ export default function App() {
     if (!currentUser || currentUser.role !== 'customer') return;
     const updated: UserAccount = { ...currentUser, gender };
     setCurrentUser(updated);
+    if (selectedSalon && selectedSalon.gender !== gender && selectedSalon.gender !== 'both') {
+      setSelectedSalon(null);
+    }
+    if (activeView === 'women-salons' && gender === 'men') {
+      setActiveView('men-salons');
+    } else if (activeView === 'men-salons' && gender === 'women') {
+      setActiveView('women-salons');
+    } else if (activeView === 'search') {
+      setSearchFilters(prev => ({ ...prev, gender }));
+    }
     try {
       const raw = localStorage.getItem(ACCOUNTS_STORAGE_KEY);
       if (raw) {
@@ -452,7 +573,7 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const comparedSalons = salons.filter(s => comparedSalonIds.includes(s.id));
+  const comparedSalons = customerScopedSalons.filter(s => comparedSalonIds.includes(s.id));
   const showBottomNav = Boolean(currentUser && activeView !== 'dossier' && activeView !== 'role-select');
 
   return (
@@ -490,7 +611,7 @@ export default function App() {
       <div className="flex-1">
         {activeView === 'home' && (
           <HomeView
-            salons={salons}
+            salons={customerScopedSalons}
             onSelectSalon={handleSelectSalon}
             onBookSalon={handleOpenBooking}
             onToggleCompare={handleToggleCompare}
@@ -512,7 +633,7 @@ export default function App() {
         {activeView === 'customer-home' && currentUser?.role === 'customer' && (
           <CustomerHomeView
             currentUser={currentUser}
-            salons={salons}
+            salons={customerScopedSalons}
             comparedSalonIds={comparedSalonIds}
             myBookingsCount={myBookings.length}
             onSelectSalon={handleSelectSalon}
@@ -534,10 +655,10 @@ export default function App() {
           />
         )}
 
-        {activeView === 'women-salons' && currentUser?.role === 'customer' && (
+        {activeView === 'women-salons' && currentUser?.role === 'customer' && customerAllowedGender === 'women' && (
           <GenderScopedSalonsView
             gender="women"
-            salons={salons}
+            salons={customerScopedSalons}
             onSelectSalon={handleSelectSalon}
             onBookSalon={handleOpenBooking}
             onToggleCompare={handleToggleCompare}
@@ -548,10 +669,10 @@ export default function App() {
           />
         )}
 
-        {activeView === 'men-salons' && currentUser?.role === 'customer' && (
+        {activeView === 'men-salons' && currentUser?.role === 'customer' && customerAllowedGender === 'men' && (
           <GenderScopedSalonsView
             gender="men"
-            salons={salons}
+            salons={customerScopedSalons}
             onSelectSalon={handleSelectSalon}
             onBookSalon={handleOpenBooking}
             onToggleCompare={handleToggleCompare}
@@ -564,8 +685,9 @@ export default function App() {
 
         {activeView === 'search' && currentUser?.role === 'customer' && (
           <SearchView
-            key={JSON.stringify(searchFilters)}
-            salons={salons}
+            key={`${customerAllowedGender || 'all'}-${JSON.stringify(searchFilters)}`}
+            salons={customerScopedSalons}
+            lockedGender={customerAllowedGender || undefined}
             initialFilters={searchFilters}
             onSelectSalon={handleSelectSalon}
             onBookSalon={handleOpenBooking}
@@ -615,7 +737,7 @@ export default function App() {
             }
             onExploreSalonsForService={(category) =>
               handleNavigate('search', {
-                gender: currentUser.gender || 'all',
+                gender: customerAllowedGender || 'women',
                 category
               })
             }
@@ -676,10 +798,11 @@ export default function App() {
       {/* Beauty Simulator Modal */}
       {simulatorModal.isOpen && (
         <BeautySimulatorModal
+          key={`sim-${customerAllowedGender || 'guest'}-${simulatorModal.salon?.id || 'default'}`}
           isOpen={simulatorModal.isOpen}
           onClose={() => setSimulatorModal({ isOpen: false })}
           salon={simulatorModal.salon}
-          salons={salons}
+          salons={customerScopedSalons}
           initialPortfolioItem={simulatorModal.preselectedStyle}
           onBookService={(salon: Salon, service?: ServiceItem) => {
             setSimulatorModal({ isOpen: false });

@@ -164,27 +164,29 @@ export const Navbar: React.FC<NavbarProps> = ({
                 خانه کاربری
               </button>
 
-              <button
-                onClick={() => onNavigate('women-salons')}
-                className={`px-3 py-2 rounded-xl transition-colors cursor-pointer whitespace-nowrap ${
-                  activeView === 'women-salons'
-                    ? 'text-[#8C4D65] font-bold bg-[#F9EBEE]'
-                    : 'hover:text-[#8C4D65] hover:bg-[#FFF9FA]'
-                }`}
-              >
-                آرایشگاه‌های زنانه
-              </button>
-
-              <button
-                onClick={() => onNavigate('men-salons')}
-                className={`px-3 py-2 rounded-xl transition-colors cursor-pointer whitespace-nowrap ${
-                  activeView === 'men-salons'
-                    ? 'text-[#2E3573] font-bold bg-[#EAF0F9]'
-                    : 'hover:text-[#2E3573] hover:bg-[#F7F9FC]'
-                }`}
-              >
-                آرایشگاه‌های مردانه
-              </button>
+              {!isCustomerMen ? (
+                <button
+                  onClick={() => onNavigate('women-salons')}
+                  className={`px-3 py-2 rounded-xl transition-colors cursor-pointer whitespace-nowrap ${
+                    activeView === 'women-salons'
+                      ? 'text-[#8C4D65] font-bold bg-[#F9EBEE]'
+                      : 'hover:text-[#8C4D65] hover:bg-[#FFF9FA]'
+                  }`}
+                >
+                  آرایشگاه‌های زنانه
+                </button>
+              ) : (
+                <button
+                  onClick={() => onNavigate('men-salons')}
+                  className={`px-3 py-2 rounded-xl transition-colors cursor-pointer whitespace-nowrap ${
+                    activeView === 'men-salons'
+                      ? 'text-[#2E3573] font-bold bg-[#EAF0F9]'
+                      : 'hover:text-[#2E3573] hover:bg-[#F7F9FC]'
+                  }`}
+                >
+                  آرایشگاه‌های مردانه
+                </button>
+              )}
 
               <button
                 onClick={onOpenSimulator}
@@ -478,27 +480,29 @@ export const Navbar: React.FC<NavbarProps> = ({
                 خانه کاربری
               </button>
 
-              <button
-                onClick={() => {
-                  onNavigate('women-salons');
-                  setMobileMenuOpen(false);
-                }}
-                className="w-full text-right py-2 px-3 rounded-xl text-sm font-medium hover:bg-[#FFF9FA] text-[#8C4D65] flex items-center gap-2 cursor-pointer"
-              >
-                <Scissors className="w-4 h-4 text-[#B76E79]" />
-                آرایشگاه‌های زنانه
-              </button>
-
-              <button
-                onClick={() => {
-                  onNavigate('men-salons');
-                  setMobileMenuOpen(false);
-                }}
-                className="w-full text-right py-2 px-3 rounded-xl text-sm font-medium hover:bg-[#F7F9FC] text-[#2E3573] flex items-center gap-2 cursor-pointer"
-              >
-                <Scissors className="w-4 h-4 text-[#2E3573]" />
-                آرایشگاه‌های مردانه
-              </button>
+              {!isCustomerMen ? (
+                <button
+                  onClick={() => {
+                    onNavigate('women-salons');
+                    setMobileMenuOpen(false);
+                  }}
+                  className="w-full text-right py-2 px-3 rounded-xl text-sm font-medium hover:bg-[#FFF9FA] text-[#8C4D65] flex items-center gap-2 cursor-pointer"
+                >
+                  <Scissors className="w-4 h-4 text-[#B76E79]" />
+                  آرایشگاه‌های زنانه
+                </button>
+              ) : (
+                <button
+                  onClick={() => {
+                    onNavigate('men-salons');
+                    setMobileMenuOpen(false);
+                  }}
+                  className="w-full text-right py-2 px-3 rounded-xl text-sm font-medium hover:bg-[#F7F9FC] text-[#2E3573] flex items-center gap-2 cursor-pointer"
+                >
+                  <Scissors className="w-4 h-4 text-[#2E3573]" />
+                  آرایشگاه‌های مردانه
+                </button>
+              )}
 
               <button
                 onClick={() => {

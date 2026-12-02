@@ -123,8 +123,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             id: `port-${Date.now()}-1`,
             title: salonGender === 'women' ? 'مدل کوتاهی ژورنالی' : 'مدل فید مردانه',
             category: salonGender === 'women' ? 'کوتاهی و اصلاح مو' : 'کوتاهی مو',
-            imageUrl: coverImg,
-            description: 'نمونه‌کار ثبت‌شده در بدو ثبت‌نام'
+            imageUrl: salonGender === 'women' ? SALON_IMAGES.womenHaircutLayered : SALON_IMAGES.menBarberFadeCut,
+            description: 'نمونه‌کار ثبت‌شده در بدو ثبت‌نام',
+            isSample: true
           }
         ],
         reviews: []

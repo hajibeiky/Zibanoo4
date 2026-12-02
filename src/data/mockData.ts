@@ -44,7 +44,7 @@ export const INITIAL_SALONS: Salon[] = [
         homeServiceAvailable: true,
         homeServiceFeeExtra: 150000,
         description: 'کوتاهی تخصصی متناسب با فرم صورت همراه با براشینگ حرفه‌ای',
-        portfolioImages: [SALON_IMAGES.womenBeautyServices]
+        portfolioImages: [SALON_IMAGES.womenHaircutLayered]
       },
       {
         id: 'srv-102',
@@ -120,23 +120,44 @@ export const INITIAL_SALONS: Salon[] = [
         category: 'رنگ، مش و لایت',
         imageUrl: SALON_IMAGES.womenHairColorEditorial,
         description: 'تکنیک بدون رد و خط با پایه‌ی ۹ بدون آسیب',
-        serviceId: 'srv-102'
+        serviceId: 'srv-102',
+        isSample: true
       },
       {
         id: 'port-102',
-        title: 'احیا و ابریشم‌سازی موهای آسیب‌دیده',
-        category: 'خدمات تخصصی مو',
-        imageUrl: SALON_IMAGES.womenBeautyServices,
-        description: 'درمان کامل خشکی ناشی از دکلره با پروتئین‌تراپی',
-        serviceId: 'srv-103'
+        title: 'کوتاهی لیر پله‌ای و چتری پرده‌ای',
+        category: 'کوتاهی و اصلاح مو',
+        imageUrl: SALON_IMAGES.womenHaircutLayered,
+        description: 'کوتاهی تخصصی متناسب با فرم صورت همراه با براشینگ',
+        serviceId: 'srv-101',
+        isSample: true
       },
       {
         id: 'port-103',
         title: 'میکاپ لایت اروپایی',
         category: 'میکاپ',
         imageUrl: SALON_IMAGES.womenMakeupFacialStudio,
-        description: 'شینیون بافت باز همراه با مژه‌گذاری دانه‌ای طبیعی',
-        serviceId: 'srv-104'
+        description: 'زیرسازی ماندگار و مژه‌گذاری دانه‌ای طبیعی',
+        serviceId: 'srv-104',
+        isSample: true
+      },
+      {
+        id: 'port-104',
+        title: 'کاشت و فرنچ ژل ناخن',
+        category: 'خدمات ناخن',
+        imageUrl: SALON_IMAGES.womenNailArtManicure,
+        description: 'طراحی ظریف نود و فرنچ با متریال ضدحساسیت',
+        serviceId: 'srv-105',
+        isSample: true
+      },
+      {
+        id: 'port-105',
+        title: 'احیا و ابریشم‌سازی موهای آسیب‌دیده',
+        category: 'خدمات تخصصی مو',
+        imageUrl: SALON_IMAGES.womenBeautyServices,
+        description: 'درمان کامل خشکی ناشی از دکلره با پروتئین‌تراپی',
+        serviceId: 'srv-103',
+        isSample: true
       }
     ],
     reviews: [
@@ -262,18 +283,38 @@ export const INITIAL_SALONS: Salon[] = [
       {
         id: 'port-201',
         title: 'اسکین فید میانی (Mid Skin Fade)',
-        category: 'کوتاهی مو',
+        category: 'فید و اصلاح مو',
         imageUrl: SALON_IMAGES.menBarberFadeCut,
         description: 'محو دقیق با صفر ماشین و استایل با واکس مات',
-        serviceId: 'srv-201'
+        serviceId: 'srv-201',
+        isSample: true
       },
       {
         id: 'port-202',
         title: 'طراحی خط ریش و فرم‌دهی چهره',
         category: 'اصلاح و مرتب‌سازی ریش',
-        imageUrl: SALON_IMAGES.menGroomingServices,
+        imageUrl: SALON_IMAGES.menBeardTrimShaping,
         description: 'ایجاد زاویه فک طبیعی و اصلاح دقیق گونه‌ها',
-        serviceId: 'srv-202'
+        serviceId: 'srv-202',
+        isSample: true
+      },
+      {
+        id: 'port-203',
+        title: 'رنگساژ دودی و جوانسازی طبیعی مو',
+        category: 'رنگ مو',
+        imageUrl: SALON_IMAGES.menHairColorStyle,
+        description: 'پوشش یکنواخت تارهای سفید با تناژ طبیعی و بدون قرمزی',
+        serviceId: 'srv-206',
+        isSample: true
+      },
+      {
+        id: 'port-204',
+        title: 'اصلاح کلاسیک سر و ریش با حوله داغ',
+        category: 'اصلاح مو و ریش',
+        imageUrl: SALON_IMAGES.menGroomingServices,
+        description: 'کوتاهی مرتب به همراه مرتب‌سازی و بخور گرم صورت',
+        serviceId: 'srv-203',
+        isSample: true
       }
     ],
     reviews: [
@@ -368,7 +409,26 @@ export const INITIAL_SALONS: Salon[] = [
         category: 'رنگ، مش و لایت',
         imageUrl: SALON_IMAGES.womenHairColorEditorial,
         description: 'ترکیب دودی زیتونی با تناژ خنثی',
-        serviceId: 'srv-302'
+        serviceId: 'srv-302',
+        isSample: true
+      },
+      {
+        id: 'port-302',
+        title: 'کوتاهی مدرن لیر و استایلینگ',
+        category: 'کوتاهی و اصلاح مو',
+        imageUrl: SALON_IMAGES.womenHaircutLayered,
+        description: 'فرم‌دهی تخصصی بر اساس ساختار چهره و حجم مو',
+        serviceId: 'srv-301',
+        isSample: true
+      },
+      {
+        id: 'port-303',
+        title: 'میکاپ مجلسی لوکس و گریم کلاسیک',
+        category: 'میکاپ',
+        imageUrl: SALON_IMAGES.womenMakeupFacialStudio,
+        description: 'کانتورینگ نرم با ماندگاری بالا و مژه طبیعی',
+        serviceId: 'srv-303',
+        isSample: true
       }
     ],
     reviews: [
@@ -440,10 +500,20 @@ export const INITIAL_SALONS: Salon[] = [
       {
         id: 'port-401',
         title: 'فید تکسچر با قیچی تیغ‌دار',
-        category: 'کوتاهی مو',
+        category: 'فید و اصلاح مو',
         imageUrl: SALON_IMAGES.menBarberFadeCut,
         description: 'مدل موی ترند متناسب چهره‌های مربعی',
-        serviceId: 'srv-401'
+        serviceId: 'srv-401',
+        isSample: true
+      },
+      {
+        id: 'port-402',
+        title: 'هیرکات کلاسیک لندنی و استایلینگ',
+        category: 'کوتاهی مو',
+        imageUrl: SALON_IMAGES.menGroomingServices,
+        description: 'کوتاهی مرتب و متعادل همراه با حالت‌دهی مات',
+        serviceId: 'srv-401',
+        isSample: true
       }
     ],
     reviews: [
@@ -518,7 +588,26 @@ export const INITIAL_SALONS: Salon[] = [
         category: 'رنگ، مش و لایت',
         imageUrl: SALON_IMAGES.womenHairColorEditorial,
         description: 'تکنیک ملایم بدون آسیب به ریشه مو',
-        serviceId: 'srv-502'
+        serviceId: 'srv-502',
+        isSample: true
+      },
+      {
+        id: 'port-502',
+        title: 'کوپ لیر ژورنالی و براشینگ',
+        category: 'کوتاهی و اصلاح مو',
+        imageUrl: SALON_IMAGES.womenHaircutLayered,
+        description: 'کوتاهی دقیق همراه با براشینگ حالت‌دار',
+        serviceId: 'srv-501',
+        isSample: true
+      },
+      {
+        id: 'port-503',
+        title: 'براشینگ ابریشمی و فرم‌دهی موج‌دار',
+        category: 'کوتاهی و اصلاح مو',
+        imageUrl: SALON_IMAGES.womenBeautyServices,
+        description: 'استایل مجلسی نرم با تثبیت‌کننده بدون چسبندگی',
+        serviceId: 'srv-501',
+        isSample: true
       }
     ],
     reviews: [
@@ -592,7 +681,17 @@ export const INITIAL_SALONS: Salon[] = [
         category: 'کوتاهی مو',
         imageUrl: SALON_IMAGES.menGroomingServices,
         description: 'مدل تمیز، مرتب و متناسب جلسات رسمی',
-        serviceId: 'srv-601'
+        serviceId: 'srv-601',
+        isSample: true
+      },
+      {
+        id: 'port-602',
+        title: 'آنکادر دقیق ریش و خط‌گیری',
+        category: 'اصلاح و مرتب‌سازی ریش',
+        imageUrl: SALON_IMAGES.menBeardTrimShaping,
+        description: 'اصلاح و زاویه‌سازی ریش همراه با روغن خنک‌کننده',
+        serviceId: 'srv-602',
+        isSample: true
       }
     ],
     reviews: [
@@ -665,11 +764,21 @@ export const INITIAL_SALONS: Salon[] = [
     portfolio: [
       {
         id: 'port-701',
-        title: 'شینیون مواج شیک',
+        title: 'شینیون مواج و مرواریدی مجلسی',
         category: 'شینیون و براشینگ',
-        imageUrl: SALON_IMAGES.womenMakeupFacialStudio,
-        description: 'استایل پرطرفدار همراه با سنجاق‌های مرواریدی',
-        serviceId: 'srv-701'
+        imageUrl: SALON_IMAGES.womenChignonUpdo,
+        description: 'استایل پرطرفدار شینیون پایین همراه با سنجاق‌های مرواریدی',
+        serviceId: 'srv-701',
+        isSample: true
+      },
+      {
+        id: 'port-702',
+        title: 'بافت فرانسوی و تیغ‌ماهی دوتایی',
+        category: 'بافت مو',
+        imageUrl: SALON_IMAGES.womenHairBraiding,
+        description: 'بافت یکدست و بادوام بدون کشیدگی پوست سر',
+        serviceId: 'srv-702',
+        isSample: true
       }
     ],
     reviews: [
@@ -731,10 +840,20 @@ export const INITIAL_SALONS: Salon[] = [
       {
         id: 'port-801',
         title: 'فید مخملی تبریزی',
-        category: 'کوتاهی مو',
-        imageUrl: SALON_IMAGES.menStudioGroomingChair,
+        category: 'فید و اصلاح مو',
+        imageUrl: SALON_IMAGES.menBarberFadeCut,
         description: 'خطوط تمیز و محو متناسب با فیس آقایان',
-        serviceId: 'srv-801'
+        serviceId: 'srv-801',
+        isSample: true
+      },
+      {
+        id: 'port-802',
+        title: 'کوتاهی مدرن و استایل طبیعی',
+        category: 'کوتاهی مو',
+        imageUrl: SALON_IMAGES.menHairColorStyle,
+        description: 'فرم‌دهی بافت مو با قیچی و حالت‌دهی طبیعی',
+        serviceId: 'srv-801',
+        isSample: true
       }
     ],
     reviews: [

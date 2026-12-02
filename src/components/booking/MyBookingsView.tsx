@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { BookingRequest } from '../../types';
+import { formatJalaliDateFull, toPersianDigits } from '../../utils/jalaliCalendar';
 import {
   CalendarCheck,
   Clock,
@@ -142,9 +143,9 @@ export const MyBookingsView: React.FC<MyBookingsViewProps> = ({
                   <span className="text-[#472C70] font-semibold">{b.serviceName}</span>
                 </div>
                 <div className="flex items-center gap-2 text-[#4E4660] tabular-nums font-semibold">
-                  <span>تاریخ: {b.date}</span>
+                  <span>تاریخ: {formatJalaliDateFull(b.date)}</span>
                   <span>|</span>
-                  <span>سانس {b.timeSlot}</span>
+                  <span>سانس {toPersianDigits(b.timeSlot)}</span>
                 </div>
               </div>
             ))}
@@ -233,7 +234,7 @@ export const MyBookingsView: React.FC<MyBookingsViewProps> = ({
                   <div className="font-bold text-[#241C33] flex items-center gap-1.5">
                     <Clock className="w-3.5 h-3.5 text-[#9C7840]" />
                     <span className="tabular-nums">
-                      {booking.date} (سانس {booking.timeSlot})
+                      {formatJalaliDateFull(booking.date)} (سانس {toPersianDigits(booking.timeSlot)})
                     </span>
                   </div>
                 </div>

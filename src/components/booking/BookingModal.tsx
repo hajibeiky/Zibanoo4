@@ -1,6 +1,20 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Salon, ServiceItem, BookingRequest, UserAccount } from '../../types';
 import { TIME_SLOTS } from '../../data/mockData';
+import { JalaliDatePicker } from './JalaliDatePicker';
+import {
+  PERSIAN_MONTH_NAMES,
+  toPersianDigits,
+  toLocalISODate,
+  getTodayLocalIso,
+  gregorianIsoToJalali,
+  getPersianWeekdayName,
+  formatJalaliDateFull,
+  formatJalaliDateShort,
+  isSalonWorkingDay,
+  getFreeSlotsForDate,
+  findFirstBookableDate
+} from '../../utils/jalaliCalendar';
 import {
   X,
   Clock,
@@ -54,35 +68,57 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   );
   const [serviceType, setServiceType] = useState<'in_salon' | 'at_home'>('in_salon');
 
-  // Next 7 days chip generator
+  // Next 7 Jalali days quick chip generator
   const upcomingDays = useMemo(() => {
-    const list: { iso: string; weekday: string; dayNum: string; monthName: string }[] = [];
+    const list: {
+      iso: string;
+      weekday: string;
+      dayNum: string;
+      monthName: string;
+      disabled: boolean;
+    }[] = [];
     const base = new Date();
     for (let i = 0; i < 7; i++) {
       const d = new Date(base);
       d.setDate(base.getDate() + i);
-      const iso = d.toISOString().split('T')[0];
-      let weekday = '';
-      let dayNum = '';
-      let monthName = '';
-      try {
-        weekday = i === 0 ? 'امروز' : i === 1 ? 'فردا' : new Intl.DateTimeFormat('fa-IR', { weekday: 'short' }).format(d);
-        dayNum = new Intl.DateTimeFormat('fa-IR', { day: 'numeric' }).format(d);
-        monthName = new Intl.DateTimeFormat('fa-IR', { month: 'short' }).format(d);
-      } catch {
-        weekday = `روز ${i + 1}`;
-        dayNum = iso.slice(-2);
-        monthName = '';
-      }
-      list.push({ iso, weekday, dayNum, monthName });
+      const iso = toLocalISODate(d);
+      const jalali = gregorianIsoToJalali(iso);
+      const weekday = i === 0 ? 'امروز' : i === 1 ? 'فردا' : getPersianWeekdayName(iso);
+      const dayNum = jalali ? toPersianDigits(jalali.jd) : toPersianDigits(iso.slice(-2));
+      const monthName = jalali ? PERSIAN_MONTH_NAMES[jalali.jm - 1] : '';
+      const freeSlots = getFreeSlotsForDate(iso, salon, existingBookings, TIME_SLOTS);
+      list.push({
+        iso,
+        weekday,
+        dayNum,
+        monthName,
+        disabled: freeSlots.length === 0
+      });
     }
     return list;
-  }, []);
+  }, [salon, existingBookings]);
 
-  const defaultDateStr = upcomingDays[1]?.iso || new Date().toISOString().split('T')[0];
+  const defaultDateStr = useMemo(
+    () => findFirstBookableDate(salon, existingBookings, TIME_SLOTS, true),
+    [salon, existingBookings]
+  );
   const [bookingDate, setBookingDate] = useState<string>(defaultDateStr);
 
-  const [selectedTimeSlot, setSelectedTimeSlot] = useState<string>(TIME_SLOTS[0]);
+  const freeSlotsForSelectedDate = useMemo(
+    () => getFreeSlotsForDate(bookingDate, salon, existingBookings, TIME_SLOTS),
+    [bookingDate, salon, existingBookings]
+  );
+
+  const [selectedTimeSlot, setSelectedTimeSlot] = useState<string>(
+    () => freeSlotsForSelectedDate[0] || TIME_SLOTS[0]
+  );
+
+  useEffect(() => {
+    if (freeSlotsForSelectedDate.length > 0 && !freeSlotsForSelectedDate.includes(selectedTimeSlot)) {
+      setSelectedTimeSlot(freeSlotsForSelectedDate[0]);
+    }
+  }, [freeSlotsForSelectedDate, selectedTimeSlot]);
+
   const [customerName, setCustomerName] = useState<string>(
     currentUser?.fullName || currentUser?.name || ''
   );
@@ -110,9 +146,14 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       setErrorMessage('لطفاً تاریخ مراجعه را مشخص کنید.');
       return false;
     }
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = getTodayLocalIso();
     if (bookingDate < todayStr) {
       setErrorMessage('امکان انتخاب تاریخ گذشته وجود ندارد.');
+      return false;
+    }
+
+    if (!isSalonWorkingDay(bookingDate, salon.workingDays)) {
+      setErrorMessage('این روز در برنامه کاری سالن فعال نیست. لطفاً روز دیگری را از تقویم انتخاب کنید.');
       return false;
     }
 
@@ -218,7 +259,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       timeSlot: selectedTimeSlot,
       notes: bookingNotes.trim() || undefined,
       status: 'pending',
-      createdAt: new Date().toLocaleDateString('fa-IR'),
+      createdAt: formatJalaliDateShort(getTodayLocalIso()),
       reminderEnabled: enableReminder
     };
 
@@ -229,7 +270,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-[#241C33]/45 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-      <div className="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-[#EAE4F2] overflow-hidden my-6">
+      <div className="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-[#EAE4F2] overflow-hidden my-6 flex flex-col max-h-[92vh]">
         {/* Header */}
         <div className={`${headerGradient} text-white p-5 sm:p-6 flex items-center justify-between`}>
           <div>
@@ -365,19 +406,21 @@ export const BookingModal: React.FC<BookingModalProps> = ({
           </div>
         )}
 
-        {/* Step 2: Date & Time (Horizontal Date Chips + Pill Slots) */}
+        {/* Step 2: Real Persian Jalali Calendar + Horizontal Quick Chips + Time Slots */}
         {currentStep === 2 && (
-          <div className="p-6 space-y-5 text-xs">
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between">
+          <div className="p-5 sm:p-6 space-y-5 text-xs overflow-y-auto">
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <label className="font-bold text-[#241C33] text-sm flex items-center gap-1.5">
                   <Calendar className={`w-4 h-4 ${accentText}`} />
-                  <span>انتخاب روز مراجعه:</span>
+                  <span>انتخاب روز مراجعه (تقویم شمسی):</span>
                 </label>
-                <span className="text-[11px] text-[#645B75] tabular-nums">{bookingDate}</span>
+                <span className={`text-[11px] font-bold ${accentText} tabular-nums`}>
+                  {formatJalaliDateFull(bookingDate)}
+                </span>
               </div>
 
-              {/* 7-Day Horizontal Chip Selector */}
+              {/* 7-Day Horizontal Quick Chip Selector */}
               <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
                 {upcomingDays.map((day) => {
                   const isActive = bookingDate === day.iso;
@@ -385,13 +428,17 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     <button
                       key={day.iso}
                       type="button"
-                      onClick={() => setBookingDate(day.iso)}
-                      className={`min-w-[68px] py-2.5 px-2 rounded-2xl border text-center transition-all shrink-0 cursor-pointer ${
-                        isActive
+                      disabled={day.disabled}
+                      onClick={() => !day.disabled && setBookingDate(day.iso)}
+                      title={day.disabled ? 'این روز در سالن قابل رزرو نیست' : `${day.weekday} ${day.dayNum} ${day.monthName}`}
+                      className={`min-w-[68px] py-2 px-2 rounded-2xl border text-center transition-all shrink-0 ${
+                        day.disabled
+                          ? 'opacity-45 bg-[#FAF8FB] text-[#8E84A1] border-[#EAE4F2] cursor-not-allowed'
+                          : isActive
                           ? isMen
-                            ? 'bg-[#2E3573] text-white border-[#2E3573] shadow-xs'
-                            : 'bg-[#5B357A] text-white border-[#5B357A] shadow-xs'
-                          : 'bg-[#FAF8FB] text-[#4E4660] border-[#EAE4F2] hover:bg-white'
+                            ? 'bg-[#2E3573] text-white border-[#2E3573] shadow-xs cursor-pointer'
+                            : 'bg-[#5B357A] text-white border-[#5B357A] shadow-xs cursor-pointer'
+                          : 'bg-[#FAF8FB] text-[#4E4660] border-[#EAE4F2] hover:bg-white cursor-pointer'
                       }`}
                     >
                       <span className={`block text-[10px] font-medium ${isActive ? 'text-white/80' : 'text-[#8E84A1]'}`}>
@@ -408,28 +455,34 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 })}
               </div>
 
-              {/* Custom Date Input Fallback */}
-              <div className="pt-1 flex flex-col sm:flex-row sm:items-center gap-2">
-                <span className="text-[11px] text-[#645B75] shrink-0">یا انتخاب تاریخ دلخواه:</span>
-                <input
-                  type="date"
-                  min={new Date().toISOString().split('T')[0]}
-                  value={bookingDate}
-                  onChange={(e) => setBookingDate(e.target.value)}
-                  className="flex-1 bg-[#FAF8FB] border border-[#E5DFF0] rounded-xl px-3 py-2 text-xs font-semibold text-[#241C33] focus:outline-none focus:ring-2 focus:ring-[#5A3E8C]/20"
-                />
-              </div>
-              <span className="text-[11px] text-[#8E84A1] block">
-                سامانه از انتخاب تاریخ‌های گذشته یا نامعتبر جلوگیری می‌کند.
-              </span>
+              {/* Authentic Full Persian Jalali Month Calendar */}
+              <JalaliDatePicker
+                value={bookingDate}
+                onChange={(iso) => {
+                  setErrorMessage(null);
+                  setBookingDate(iso);
+                }}
+                gender={salon.gender}
+                workingDays={salon.workingDays}
+                getAvailableSlotCount={(iso) =>
+                  getFreeSlotsForDate(iso, salon, existingBookings, TIME_SLOTS).length
+                }
+                disablePast={true}
+              />
             </div>
 
             <div className="space-y-2">
-              <label className="block font-bold text-[#241C33] text-sm">
-                انتخاب سانس زمانی آزاد:
-              </label>
+              <div className="flex items-center justify-between">
+                <label className="block font-bold text-[#241C33] text-sm">
+                  انتخاب سانس زمانی آزاد:
+                </label>
+                <span className="text-[11px] text-[#645B75] tabular-nums">
+                  {toPersianDigits(freeSlotsForSelectedDate.length)} سانس آزاد
+                </span>
+              </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {TIME_SLOTS.map((slot) => {
+                  const isWorkingDay = isSalonWorkingDay(bookingDate, salon.workingDays);
                   const isTaken = existingBookings.some(
                     b =>
                       b.salonId === salon.id &&
@@ -441,8 +494,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   const isBlocked = salon.blockedSlots?.some(
                     b => b.date === bookingDate && b.timeSlot === slot
                   );
-                  const isUnavailable = isTaken || isBlocked;
-                  const isSelected = selectedTimeSlot === slot;
+                  const isUnavailable = !isWorkingDay || isTaken || isBlocked;
+                  const isSelected = selectedTimeSlot === slot && !isUnavailable;
 
                   return (
                     <button
@@ -461,9 +514,10 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                       }`}
                     >
                       <Clock className="w-3.5 h-3.5 mx-auto mb-1 opacity-75" />
-                      <span className="tabular-nums font-semibold">{slot}</span>
-                      {isTaken && <span className="block text-[9px] text-rose-600 font-bold">رزرو شده</span>}
-                      {isBlocked && <span className="block text-[9px] text-rose-600 font-bold">استراحت سالن</span>}
+                      <span className="tabular-nums font-semibold">{toPersianDigits(slot)}</span>
+                      {!isWorkingDay && <span className="block text-[9px] text-rose-600 font-bold">روز تعطیل</span>}
+                      {isWorkingDay && isTaken && <span className="block text-[9px] text-rose-600 font-bold">رزرو شده</span>}
+                      {isWorkingDay && isBlocked && <span className="block text-[9px] text-rose-600 font-bold">استراحت سالن</span>}
                     </button>
                   );
                 })}
@@ -625,7 +679,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 <div className="flex justify-between">
                   <span>زمان تعیین‌شده:</span>
                   <strong className="text-[#241C33] tabular-nums">
-                    {bookingDate} (سانس {selectedTimeSlot})
+                    {formatJalaliDateFull(bookingDate)} (سانس {toPersianDigits(selectedTimeSlot)})
                   </strong>
                 </div>
 
@@ -681,10 +735,13 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-[#FAF8FB] border border-[#EAE4F2] max-w-xs mx-auto space-y-1">
+            <div className="p-4 rounded-2xl bg-[#FAF8FB] border border-[#EAE4F2] max-w-xs mx-auto space-y-1.5">
               <span className="text-[11px] text-[#645B75] font-bold block">کد رهگیری نوبت:</span>
-              <span className={`text-2xl font-black ${accentText} tracking-widest tabular-nums`}>
+              <span className={`text-2xl font-black ${accentText} tracking-widest tabular-nums block`}>
                 {confirmedBooking.trackingCode}
+              </span>
+              <span className="text-[11px] font-bold text-[#241C33] block pt-1 border-t border-[#EAE4F2]">
+                {formatJalaliDateFull(confirmedBooking.date)} · سانس {toPersianDigits(confirmedBooking.timeSlot)}
               </span>
             </div>
 

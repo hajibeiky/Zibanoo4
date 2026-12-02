@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { BookingRequest, Salon } from '../../types';
 import {
   Calendar,
@@ -11,6 +11,17 @@ import {
   X
 } from 'lucide-react';
 import { TIME_SLOTS } from '../../data/mockData';
+import {
+  PERSIAN_MONTH_NAMES,
+  PERSIAN_WEEKDAYS_SHORT,
+  toPersianDigits,
+  getJalaliToday,
+  prevJalaliMonth,
+  nextJalaliMonth,
+  getJalaliMonthCells,
+  formatJalaliDateFull,
+  isSalonWorkingDay
+} from '../../utils/jalaliCalendar';
 
 interface BarberCalendarViewProps {
   salon: Salon;
@@ -25,50 +36,26 @@ export const BarberCalendarView: React.FC<BarberCalendarViewProps> = ({
   onUpdateBookingStatus,
   onToggleBlockSlot
 }) => {
-  const today = new Date();
-  const [currentYear, setCurrentYear] = useState<number>(today.getFullYear());
-  const [currentMonth, setCurrentMonth] = useState<number>(today.getMonth());
-  const [selectedDate, setSelectedDate] = useState<string>(today.toISOString().split('T')[0]);
+  const todayJalali = useMemo(() => getJalaliToday(), []);
+  const [currentYear, setCurrentYear] = useState<number>(todayJalali.jy);
+  const [currentMonth, setCurrentMonth] = useState<number>(todayJalali.jm);
+  const [selectedDate, setSelectedDate] = useState<string>(todayJalali.iso);
 
-  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-
-  const monthNames = [
-    'ژانویه / دی',
-    'فوریه / بهمن',
-    'مارس / اسفند',
-    'آوریل / فروردین',
-    'مه / اردیبهشت',
-    'ژوئن / خرداد',
-    'ژوئیه / تیر',
-    'اوت / مرداد',
-    'سپتامبر / شهریور',
-    'اکتبر / مهر',
-    'نوامبر / آبان',
-    'دسامبر / آذر'
-  ];
+  const calendarCells = useMemo(
+    () => getJalaliMonthCells(currentYear, currentMonth),
+    [currentYear, currentMonth]
+  );
 
   const handlePrevMonth = () => {
-    if (currentMonth === 0) {
-      setCurrentMonth(11);
-      setCurrentYear(currentYear - 1);
-    } else {
-      setCurrentMonth(currentMonth - 1);
-    }
+    const prev = prevJalaliMonth(currentYear, currentMonth);
+    setCurrentYear(prev.jy);
+    setCurrentMonth(prev.jm);
   };
 
   const handleNextMonth = () => {
-    if (currentMonth === 11) {
-      setCurrentMonth(0);
-      setCurrentYear(currentYear + 1);
-    } else {
-      setCurrentMonth(currentMonth + 1);
-    }
-  };
-
-  const formatDateString = (day: number) => {
-    const m = String(currentMonth + 1).padStart(2, '0');
-    const d = String(day).padStart(2, '0');
-    return `${currentYear}-${m}-${d}`;
+    const next = nextJalaliMonth(currentYear, currentMonth);
+    setCurrentYear(next.jy);
+    setCurrentMonth(next.jm);
   };
 
   const selectedDayBookings = bookings
@@ -94,13 +81,13 @@ export const BarberCalendarView: React.FC<BarberCalendarViewProps> = ({
           <div>
             <h3 className="font-extrabold text-sm text-[#241C33]">تقویم جامع مدیریت نوبت‌های سالن</h3>
             <p className="text-[11px] text-[#4E4660] mt-0.5">
-              مشاهده نوبت‌های روزانه، سانس‌های آزاد، هماهنگی اعزام به محل و تعیین سانس‌های غیرقابل رزرو
+              مشاهده نوبت‌های روزانه (هجری شمسی)، سانس‌های آزاد، هماهنگی اعزام به محل و تعیین سانس‌های غیرقابل رزرو
             </p>
           </div>
         </div>
 
         <div className="text-[11px] font-bold text-[#2E3573] bg-white px-3 py-1.5 rounded-xl border border-[#D3E0F2] shadow-xs self-start sm:self-auto tabular-nums">
-          نوبت‌های ثبت‌شده سالن: {bookings.filter(b => b.salonId === salon.id).length} مورد
+          نوبت‌های ثبت‌شده سالن: {toPersianDigits(bookings.filter(b => b.salonId === salon.id).length)} مورد
         </div>
       </div>
 
@@ -113,61 +100,69 @@ export const BarberCalendarView: React.FC<BarberCalendarViewProps> = ({
               onClick={handlePrevMonth}
               className="p-1.5 rounded-xl hover:bg-[#F7F9FC] text-[#4E4660] transition-colors cursor-pointer"
               title="ماه قبل"
+              aria-label="ماه قبل"
             >
               <ChevronRight className="w-5 h-5" />
             </button>
 
             <span className="font-extrabold text-sm text-[#241C33] tabular-nums">
-              {monthNames[currentMonth]} {currentYear}
+              {PERSIAN_MONTH_NAMES[currentMonth - 1]} {toPersianDigits(currentYear)}
             </span>
 
             <button
               onClick={handleNextMonth}
               className="p-1.5 rounded-xl hover:bg-[#F7F9FC] text-[#4E4660] transition-colors cursor-pointer"
               title="ماه بعد"
+              aria-label="ماه بعد"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
           </div>
 
           <div className="grid grid-cols-7 gap-1 text-center font-bold text-[#8E84A1] text-[11px]">
-            <span>ش</span>
-            <span>ی</span>
-            <span>د</span>
-            <span>س</span>
-            <span>چ</span>
-            <span>پ</span>
-            <span>ج</span>
+            {PERSIAN_WEEKDAYS_SHORT.map((wd, idx) => (
+              <span key={wd} className={idx === 6 ? 'text-rose-500/80' : ''}>
+                {wd}
+              </span>
+            ))}
           </div>
 
           <div className="grid grid-cols-7 gap-1.5">
-            {Array.from({ length: daysInMonth }).map((_, idx) => {
-              const day = idx + 1;
-              const dateStr = formatDateString(day);
-              const count = getBookingsCountForDate(dateStr);
-              const isSelected = selectedDate === dateStr;
-              const isToday = today.toISOString().split('T')[0] === dateStr;
+            {calendarCells.map((cell, idx) => {
+              if (!cell) {
+                return <div key={`empty-${idx}`} className="min-h-[58px]" aria-hidden="true" />;
+              }
+              const count = getBookingsCountForDate(cell.iso);
+              const isSelected = selectedDate === cell.iso;
+              const isToday = todayJalali.iso === cell.iso;
+              const isWorking = isSalonWorkingDay(cell.iso, salon.workingDays);
 
               return (
                 <button
-                  key={day}
-                  onClick={() => setSelectedDate(dateStr)}
+                  key={cell.iso}
+                  onClick={() => setSelectedDate(cell.iso)}
                   className={`p-2 rounded-2xl flex flex-col items-center justify-between min-h-[58px] transition-all border relative cursor-pointer ${
                     isSelected
                       ? 'bg-[#2E3573] text-white border-[#2E3573] shadow-md z-10'
                       : isToday
                       ? 'border-[#C8A262] bg-[#F7F1E5]/70 text-[#6D4E1D] font-bold'
+                      : !isWorking
+                      ? 'border-[#EEF2FA] bg-[#FAF8FB] text-[#8E84A1] hover:border-[#C7B7DE]'
                       : 'border-[#EEF2FA] hover:border-[#C7B7DE] hover:bg-[#F7F9FC] text-[#4E4660]'
                   }`}
                 >
-                  <span className="font-bold tabular-nums text-xs">{day}</span>
+                  <span className="font-bold tabular-nums text-xs">{toPersianDigits(cell.jd)}</span>
                   {count > 0 ? (
                     <span
                       className={`text-[10px] font-black px-1.5 py-0.5 rounded-full tabular-nums ${
                         isSelected ? 'bg-[#E7D8B9] text-[#241C33]' : 'bg-[#EAF0F9] text-[#2E3573]'
                       }`}
                     >
-                      {count} نوبت
+                      {toPersianDigits(count)} نوبت
+                    </span>
+                  ) : !isWorking ? (
+                    <span className={`text-[9px] ${isSelected ? 'text-white/75' : 'text-rose-400'}`}>
+                      تعطیل
                     </span>
                   ) : (
                     <span className={`text-[9px] ${isSelected ? 'text-white/60' : 'text-[#B9B0C9]'}`}>
@@ -181,7 +176,7 @@ export const BarberCalendarView: React.FC<BarberCalendarViewProps> = ({
 
           <div className="pt-2 border-t border-[#EEF2FA] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#645B75]">
             <span>
-              تاریخ انتخاب‌شده: <strong className="text-[#241C33] tabular-nums">{selectedDate}</strong>
+              تاریخ انتخاب‌شده: <strong className="text-[#241C33] tabular-nums">{formatJalaliDateFull(selectedDate)}</strong>
             </span>
             <span className="text-[#8C6A36] font-medium">
               برای دیدن یا مسدودسازی نوبت‌ها روی روز کلیک کنید
@@ -195,7 +190,7 @@ export const BarberCalendarView: React.FC<BarberCalendarViewProps> = ({
             <div className="flex items-center justify-between border-b border-[#EEF2FA] pb-3">
               <div>
                 <h4 className="font-extrabold text-sm text-[#241C33]">
-                  نوبت‌های ثبت‌شده در تاریخ {selectedDate}
+                  نوبت‌های ثبت‌شده در {formatJalaliDateFull(selectedDate)}
                 </h4>
                 <p className="text-[11px] text-[#645B75]">
                   مرتب‌شده بر اساس ساعت مراجعه از صبح تا شب
@@ -342,7 +337,7 @@ export const BarberCalendarView: React.FC<BarberCalendarViewProps> = ({
           <div className="bg-white p-5 rounded-3xl border border-[#DCE5F2] shadow-xs space-y-3">
             <div className="flex items-center justify-between">
               <span className="font-extrabold text-xs text-[#241C33]">
-                مدیریت سانس‌های آزاد / غیرقابل رزرو در {selectedDate}:
+                مدیریت سانس‌های آزاد / غیرقابل رزرو در {formatJalaliDateFull(selectedDate)}:
               </span>
             </div>
             <p className="text-[11px] text-[#645B75]">

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Salon, BookingRequest, ServiceItem, PortfolioItem } from '../../types';
 import { BarberCalendarView } from './BarberCalendarView';
-import { resolveSalonImage } from '../../assets/imageRegistry';
+import { resolveSalonImage, getPortfolioImageForCategory } from '../../assets/imageRegistry';
 import {
   Briefcase,
   Plus,
@@ -15,7 +15,8 @@ import {
   Image as ImageIcon,
   ShieldCheck,
   Clock,
-  Star
+  Star,
+  Upload
 } from 'lucide-react';
 import { IRAN_CITIES } from '../../data/mockData';
 
@@ -98,6 +99,7 @@ export const BarberPanelView: React.FC<BarberPanelViewProps> = ({
   );
   const [newPortServiceId, setNewPortServiceId] = useState(currentSalon?.services[0]?.id || '');
   const [newPortDesc, setNewPortDesc] = useState('');
+  const [newPortImageDataUrl, setNewPortImageDataUrl] = useState<string | null>(null);
 
   if (!currentSalon) {
     return (
@@ -186,17 +188,35 @@ export const BarberPanelView: React.FC<BarberPanelViewProps> = ({
     });
   };
 
+  const handlePortfolioImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setNewPortImageDataUrl(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleAddPortfolio = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newPortTitle.trim()) return;
+
+    const matchedPreset = getPortfolioImageForCategory(
+      `${newPortCategory} ${newPortTitle}`,
+      currentSalon.gender
+    );
 
     const newPort: PortfolioItem = {
       id: `port-${Date.now()}`,
       title: newPortTitle.trim(),
       category: newPortCategory,
       serviceId: newPortServiceId,
-      imageUrl: currentSalon.imageUrl,
-      description: newPortDesc.trim() || 'نمونه‌کار ثبت‌شده در پنل آرایشگر'
+      imageUrl: newPortImageDataUrl || matchedPreset,
+      description: newPortDesc.trim() || 'نمونه‌کار ثبت‌شده در پنل آرایشگر',
+      isSample: !newPortImageDataUrl
     };
 
     onUpdateSalon({
@@ -205,6 +225,7 @@ export const BarberPanelView: React.FC<BarberPanelViewProps> = ({
     });
     setNewPortTitle('');
     setNewPortDesc('');
+    setNewPortImageDataUrl(null);
   };
 
   const handleDeletePortfolio = (portId: string) => {
@@ -742,7 +763,7 @@ export const BarberPanelView: React.FC<BarberPanelViewProps> = ({
                   />
                 </div>
 
-                <div className="space-y-1 sm:col-span-3">
+                <div className="space-y-1 sm:col-span-2">
                   <label className="font-bold text-[#4E4660]">توضیح کوتاه درباره متریال یا نتیجه:</label>
                   <input
                     type="text"
@@ -751,6 +772,20 @@ export const BarberPanelView: React.FC<BarberPanelViewProps> = ({
                     onChange={(e) => setNewPortDesc(e.target.value)}
                     className="w-full bg-[#F7F9FC] border border-[#DCE5F2] rounded-xl p-2 text-xs"
                   />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="font-bold text-[#4E4660]">تصویر اختصاصی (اختیاری):</label>
+                  <label className="w-full bg-[#F7F9FC] border border-dashed border-[#C7B7DE] hover:border-[#2E3573] rounded-xl p-2 text-xs flex items-center justify-center gap-1.5 cursor-pointer text-[#4E4660]">
+                    <Upload className="w-3.5 h-3.5 text-[#2E3573]" />
+                    <span>{newPortImageDataUrl ? 'تصویر انتخاب شد (تغییر)' : 'آپلود تصویر یا استفاده از پیش‌فرض خدمت'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handlePortfolioImageChange}
+                      className="hidden"
+                    />
+                  </label>
                 </div>
               </div>
 
@@ -769,12 +804,17 @@ export const BarberPanelView: React.FC<BarberPanelViewProps> = ({
                   key={port.id}
                   className="bg-white rounded-2xl border border-[#DCE5F2] overflow-hidden shadow-xs space-y-2 text-xs p-3"
                 >
-                  <div className="aspect-[4/3] rounded-xl overflow-hidden bg-[#F7F9FC] border border-[#EEF2FA]">
+                  <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-[#F7F9FC] border border-[#EEF2FA]">
                     <img
-                      src={resolveSalonImage(port.imageUrl)}
+                      src={resolveSalonImage(port.imageUrl, currentSalon.gender)}
                       alt={port.title}
                       className="w-full h-full object-cover"
                     />
+                    {port.isSample !== false && (
+                      <span className="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-[#241C33]/75 backdrop-blur-xs text-white text-[9px] font-semibold">
+                        نمونه‌کار نمایشی
+                      </span>
+                    )}
                   </div>
                   <div className="flex items-center justify-between">
                     <h4 className="font-bold text-[#241C33]">{port.title}</h4>

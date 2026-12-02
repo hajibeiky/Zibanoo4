@@ -8,13 +8,11 @@ import {
   ChevronDown,
   ChevronUp,
   SlidersHorizontal,
-  XCircle,
   CheckCircle2
 } from 'lucide-react';
 import {
   SELECTED_REVENUE_MODELS,
   REVENUE_JUSTIFICATIONS,
-  EXCLUDED_REVENUE_MODELS,
   RevenueStreamModel
 } from './phase2Data';
 
@@ -29,7 +27,6 @@ const toPersianDigits = (val: number | string) =>
 
 export const RevenueArchitectureView: React.FC = () => {
   const [selectedId, setSelectedId] = useState<RevenueStreamModel['id']>('commission');
-  const [showExcluded, setShowExcluded] = useState<boolean>(false);
   const [showSimulator, setShowSimulator] = useState<boolean>(false);
 
   // Hypothetical sensitivity inputs (explicitly labeled as hypothetical outside PDF)
@@ -163,58 +160,9 @@ export const RevenueArchitectureView: React.FC = () => {
         </div>
       </div>
 
-      {/* 3. Expandable Non-Selected Models + Optional Hypothetical Simulator */}
+      {/* 3. Optional Hypothetical Simulator */}
       <div className="space-y-3">
-        {/* Accordion 1: Excluded Models */}
-        <div className="rounded-2xl border border-[#EAE4F2] bg-white overflow-hidden">
-          <button
-            type="button"
-            onClick={() => setShowExcluded((prev) => !prev)}
-            aria-expanded={showExcluded}
-            className="w-full px-5 py-4 flex items-center justify-between gap-3 text-right hover:bg-[#FAF8FB] transition-colors cursor-pointer"
-          >
-            <div className="flex items-center gap-2.5">
-              <XCircle className="w-4 h-4 text-[#B76E79] shrink-0" />
-              <span className="text-xs sm:text-sm font-bold text-[#241C33]">
-                ۳ مدل درآمدی که از میان ۱۲ مدل برای فاز فعلی انتخاب نشده‌اند
-              </span>
-            </div>
-            <span className="text-xs font-semibold text-[#5A3E8C] inline-flex items-center gap-1 shrink-0">
-              <span>{showExcluded ? 'بستن' : 'مشاهده دلایل'}</span>
-              {showExcluded ? (
-                <ChevronUp className="w-4 h-4" />
-              ) : (
-                <ChevronDown className="w-4 h-4" />
-              )}
-            </span>
-          </button>
-
-          <AnimatePresence initial={false}>
-            {showExcluded && (
-              <motion.div
-                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, height: 0 }}
-                transition={{ duration: 0.2 }}
-                className="overflow-hidden"
-              >
-                <div className="px-5 pb-5 pt-2 border-t border-[#EAE4F2] grid grid-cols-1 md:grid-cols-3 gap-3">
-                  {EXCLUDED_REVENUE_MODELS.map((item) => (
-                    <div
-                      key={item.id}
-                      className="rounded-xl bg-[#F9EBEE]/60 border border-[#F2D5DC] p-3.5 space-y-1.5"
-                    >
-                      <div className="text-xs font-extrabold text-[#9E4456]">{item.title}</div>
-                      <p className="text-xs text-[#7A3544] leading-relaxed">{item.reason}</p>
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-
-        {/* Accordion 2: Hypothetical Interactive Revenue Mix Simulator */}
+        {/* Hypothetical Interactive Revenue Mix Simulator */}
         <div className="rounded-2xl border border-[#EAE4F2] bg-white overflow-hidden">
           <button
             type="button"

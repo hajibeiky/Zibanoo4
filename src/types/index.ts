@@ -26,6 +26,7 @@ export interface PortfolioItem {
   imageUrl: string;
   description: string;
   serviceId?: string;
+  isSample?: boolean;
 }
 
 export interface ReviewItem {

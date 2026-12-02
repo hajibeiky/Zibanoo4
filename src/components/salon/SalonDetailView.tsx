@@ -297,19 +297,26 @@ export const SalonDetailView: React.FC<SalonDetailViewProps> = ({
             <div className="bg-white rounded-3xl border border-[#EAE4F2] p-6 space-y-6 shadow-xs">
               <div>
                 <h3 className="font-bold text-base text-[#241C33]">نمونه‌کارهای دسته‌بندی‌شده</h3>
-                <p className="text-xs text-[#645B75]">مشاهده نمونه‌کارهای واقعی به تفکیک خدمت جهت کاهش ریسک انتخاب</p>
+                <p className="text-xs text-[#645B75]">
+                  مشاهده نمونه‌کارها به تفکیک خدمت تخصصی سالن جهت کاهش ریسک انتخاب
+                </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {salon.portfolio.map((item) => (
                   <div key={item.id} className="rounded-2xl border border-[#EAE4F2] overflow-hidden bg-[#FAF8FB] flex flex-col">
-                    <div className="aspect-[4/3] overflow-hidden bg-[#F3EEF9]">
+                    <div className="relative aspect-[4/3] overflow-hidden bg-[#F3EEF9]">
                       <img
                         src={resolveSalonImage(item.imageUrl, salon.gender)}
                         alt={item.title}
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                       />
+                      {item.isSample !== false && (
+                        <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-lg bg-[#241C33]/75 backdrop-blur-xs text-white text-[10px] font-semibold border border-white/15">
+                          نمونه‌کار نمایشی
+                        </span>
+                      )}
                     </div>
                     <div className="p-4 space-y-2 flex-1 flex flex-col justify-between bg-white">
                       <div className="space-y-1">

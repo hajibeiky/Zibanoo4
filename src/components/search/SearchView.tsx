@@ -17,6 +17,7 @@ import {
 
 interface SearchViewProps {
   salons: Salon[];
+  lockedGender?: 'women' | 'men';
   initialFilters?: {
     city?: string;
     gender?: 'all' | 'women' | 'men';
@@ -31,6 +32,7 @@ interface SearchViewProps {
 
 export const SearchView: React.FC<SearchViewProps> = ({
   salons,
+  lockedGender,
   initialFilters,
   onSelectSalon,
   onBookSalon,
@@ -39,7 +41,9 @@ export const SearchView: React.FC<SearchViewProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [city, setCity] = useState(initialFilters?.city || 'همه شهرها');
-  const [gender, setGender] = useState<'all' | 'women' | 'men'>(initialFilters?.gender || 'all');
+  const [gender, setGender] = useState<'all' | 'women' | 'men'>(
+    lockedGender || initialFilters?.gender || 'all'
+  );
   const [category, setCategory] = useState(initialFilters?.category || 'همه خدمات');
   const [priceLevel, setPriceLevel] = useState<string>('all');
   const [homeServiceOnly, setHomeServiceOnly] = useState<boolean>(initialFilters?.homeServiceOnly || false);
@@ -47,10 +51,12 @@ export const SearchView: React.FC<SearchViewProps> = ({
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
+  const effectiveGender: 'all' | 'women' | 'men' = lockedGender || gender;
+
   const handleResetFilters = () => {
     setSearchQuery('');
     setCity('همه شهرها');
-    setGender('all');
+    setGender(lockedGender || 'all');
     setCategory('همه خدمات');
     setPriceLevel('all');
     setHomeServiceOnly(false);
@@ -72,7 +78,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
           return false;
         }
 
-        if (gender !== 'all' && salon.gender !== gender && salon.gender !== 'both') {
+        if (effectiveGender !== 'all' && salon.gender !== effectiveGender && salon.gender !== 'both') {
           return false;
         }
 
@@ -107,7 +113,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
         }
         return 0;
       });
-  }, [salons, searchQuery, city, gender, category, priceLevel, homeServiceOnly, sortBy]);
+  }, [salons, searchQuery, city, effectiveGender, category, priceLevel, homeServiceOnly, sortBy]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24 lg:pb-12 space-y-6">
@@ -219,35 +225,47 @@ export const SearchView: React.FC<SearchViewProps> = ({
 
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-[#241C33]">جنسیت خدمات</label>
-            <div className="grid grid-cols-3 gap-1 p-1 bg-[#F4F0F8] rounded-xl">
-              <button
-                type="button"
-                onClick={() => setGender('all')}
-                className={`py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
-                  gender === 'all' ? 'bg-white text-[#241C33] shadow-xs font-bold' : 'text-[#645B75]'
+            {lockedGender ? (
+              <div
+                className={`px-3 py-2 rounded-xl text-xs font-bold border ${
+                  lockedGender === 'women'
+                    ? 'bg-[#F9EBEE] text-[#7A437A] border-[#F0D5DB]'
+                    : 'bg-[#EAF0F9] text-[#2E3573] border-[#D3E0F2]'
                 }`}
               >
-                همه
-              </button>
-              <button
-                type="button"
-                onClick={() => setGender('women')}
-                className={`py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
-                  gender === 'women' ? 'bg-[#F9EBEE] text-[#7A437A] shadow-xs font-bold' : 'text-[#645B75]'
-                }`}
-              >
-                بانوان
-              </button>
-              <button
-                type="button"
-                onClick={() => setGender('men')}
-                className={`py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
-                  gender === 'men' ? 'bg-[#EAF0F9] text-[#2E3573] shadow-xs font-bold' : 'text-[#645B75]'
-                }`}
-              >
-                آقایان
-              </button>
-            </div>
+                {lockedGender === 'women' ? 'فقط سالن‌های بانوان' : 'فقط سالن‌های آقایان'}
+              </div>
+            ) : (
+              <div className="grid grid-cols-3 gap-1 p-1 bg-[#F4F0F8] rounded-xl">
+                <button
+                  type="button"
+                  onClick={() => setGender('all')}
+                  className={`py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
+                    gender === 'all' ? 'bg-white text-[#241C33] shadow-xs font-bold' : 'text-[#645B75]'
+                  }`}
+                >
+                  همه
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setGender('women')}
+                  className={`py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
+                    gender === 'women' ? 'bg-[#F9EBEE] text-[#7A437A] shadow-xs font-bold' : 'text-[#645B75]'
+                  }`}
+                >
+                  بانوان
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setGender('men')}
+                  className={`py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
+                    gender === 'men' ? 'bg-[#EAF0F9] text-[#2E3573] shadow-xs font-bold' : 'text-[#645B75]'
+                  }`}
+                >
+                  آقایان
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="space-y-1.5">
@@ -301,11 +319,11 @@ export const SearchView: React.FC<SearchViewProps> = ({
               <strong className="text-[#241C33] tabular-nums">{filteredSalons.length}</strong>
               <span> آرایشگاه یافت‌شده</span>
               {city !== 'همه شهرها' && <span className="text-[#472C70] font-semibold"> در شهر {city}</span>}
-              {gender !== 'all' && <span className="text-[#472C70] font-semibold"> ({gender === 'women' ? 'بانوان' : 'آقایان'})</span>}
+              {effectiveGender !== 'all' && <span className="text-[#472C70] font-semibold"> ({effectiveGender === 'women' ? 'بانوان' : 'آقایان'})</span>}
               {homeServiceOnly && <span className="text-[#6E5120] font-semibold"> (با خدمات در محل)</span>}
             </div>
 
-            {(city !== 'همه شهرها' || gender !== 'all' || category !== 'همه خدمات' || priceLevel !== 'all' || homeServiceOnly || searchQuery) && (
+            {(city !== 'همه شهرها' || (!lockedGender && gender !== 'all') || category !== 'همه خدمات' || priceLevel !== 'all' || homeServiceOnly || searchQuery) && (
               <button
                 onClick={handleResetFilters}
                 className="text-[11px] text-[#472C70] font-bold hover:underline cursor-pointer"
@@ -319,10 +337,11 @@ export const SearchView: React.FC<SearchViewProps> = ({
             <SalonMapView
               salons={filteredSalons}
               initialCity={city}
-              initialGender={gender}
+              initialGender={effectiveGender}
+              lockedGender={lockedGender}
               cityOptions={IRAN_CITIES}
               onCityFilterChange={setCity}
-              onGenderFilterChange={setGender}
+              onGenderFilterChange={lockedGender ? undefined : setGender}
               onResetParentFilters={handleResetFilters}
               onSelectSalon={onSelectSalon}
               onBookSalon={onBookSalon}
@@ -402,26 +421,38 @@ export const SearchView: React.FC<SearchViewProps> = ({
 
               <div>
                 <label className="block font-bold text-[#241C33] mb-1">جنسیت</label>
-                <div className="grid grid-cols-3 gap-1 p-1 bg-[#F4F0F8] rounded-xl">
-                  <button
-                    onClick={() => setGender('all')}
-                    className={`py-1.5 rounded-lg ${gender === 'all' ? 'bg-white font-bold' : ''}`}
+                {lockedGender ? (
+                  <div
+                    className={`px-3 py-2 rounded-xl text-xs font-bold border ${
+                      lockedGender === 'women'
+                        ? 'bg-[#F9EBEE] text-[#7A437A] border-[#F0D5DB]'
+                        : 'bg-[#EAF0F9] text-[#2E3573] border-[#D3E0F2]'
+                    }`}
                   >
-                    همه
-                  </button>
-                  <button
-                    onClick={() => setGender('women')}
-                    className={`py-1.5 rounded-lg ${gender === 'women' ? 'bg-[#F9EBEE] font-bold text-[#7A437A]' : ''}`}
-                  >
-                    بانوان
-                  </button>
-                  <button
-                    onClick={() => setGender('men')}
-                    className={`py-1.5 rounded-lg ${gender === 'men' ? 'bg-[#EAF0F9] font-bold text-[#2E3573]' : ''}`}
-                  >
-                    آقایان
-                  </button>
-                </div>
+                    {lockedGender === 'women' ? 'فقط سالن‌های بانوان' : 'فقط سالن‌های آقایان'}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-3 gap-1 p-1 bg-[#F4F0F8] rounded-xl">
+                    <button
+                      onClick={() => setGender('all')}
+                      className={`py-1.5 rounded-lg ${gender === 'all' ? 'bg-white font-bold' : ''}`}
+                    >
+                      همه
+                    </button>
+                    <button
+                      onClick={() => setGender('women')}
+                      className={`py-1.5 rounded-lg ${gender === 'women' ? 'bg-[#F9EBEE] font-bold text-[#7A437A]' : ''}`}
+                    >
+                      بانوان
+                    </button>
+                    <button
+                      onClick={() => setGender('men')}
+                      className={`py-1.5 rounded-lg ${gender === 'men' ? 'bg-[#EAF0F9] font-bold text-[#2E3573]' : ''}`}
+                    >
+                      آقایان
+                    </button>
+                  </div>
+                )}
               </div>
 
               <div>

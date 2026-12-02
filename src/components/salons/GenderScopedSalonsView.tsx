@@ -2,6 +2,8 @@ import React, { useState, useMemo } from 'react';
 import { Salon } from '../../types';
 import { SalonCard } from '../common/SalonCard';
 import { SalonMapView } from '../common/SalonMapView';
+import { JalaliDatePicker } from '../booking/JalaliDatePicker';
+import { formatJalaliDateShort, getTodayLocalIso } from '../../utils/jalaliCalendar';
 import {
   IRAN_CITIES,
   WOMEN_SERVICE_CATEGORIES,
@@ -19,6 +21,7 @@ import {
   Map as MapIcon,
   Grid,
   Filter,
+  Calendar,
   X
 } from 'lucide-react';
 
@@ -49,6 +52,7 @@ export const GenderScopedSalonsView: React.FC<GenderScopedSalonsViewProps> = ({
   const [priceLevel, setPriceLevel] = useState('all');
   const [serviceReception, setServiceReception] = useState<'all' | 'in_salon' | 'at_home'>('all');
   const [preferredDate, setPreferredDate] = useState('');
+  const [showDatePicker, setShowDatePicker] = useState(false);
   const [preferredTimeSlot, setPreferredTimeSlot] = useState('all');
   const [sortBy, setSortBy] = useState<'rating' | 'priceAsc' | 'priceDesc' | 'reviews' | 'distance'>('rating');
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
@@ -315,14 +319,42 @@ export const GenderScopedSalonsView: React.FC<GenderScopedSalonsViewProps> = ({
             </div>
 
             <div className="space-y-2 pt-2 border-t border-[#F2EEF8]">
-              <label className="text-xs font-bold text-[#241C33] block">روز و ساعت مورد نظر:</label>
-              <input
-                type="date"
-                min={new Date().toISOString().split('T')[0]}
-                value={preferredDate}
-                onChange={(e) => setPreferredDate(e.target.value)}
-                className="w-full bg-[#FAF8FB] border border-[#E5DFF0] rounded-xl px-3 py-2 text-xs font-semibold"
-              />
+              <label className="text-xs font-bold text-[#241C33] block">روز و ساعت مورد نظر (شمسی):</label>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setShowDatePicker(prev => !prev)}
+                  className="flex-1 bg-[#FAF8FB] border border-[#E5DFF0] rounded-xl px-3 py-2 text-xs font-semibold text-[#241C33] flex items-center justify-between cursor-pointer hover:border-[#C7B7DE]"
+                >
+                  <span className="tabular-nums">
+                    {preferredDate ? formatJalaliDateShort(preferredDate) : 'انتخاب تاریخ شمسی'}
+                  </span>
+                  <Calendar className="w-3.5 h-3.5 text-[#645B75]" />
+                </button>
+                {preferredDate && (
+                  <button
+                    type="button"
+                    onClick={() => setPreferredDate('')}
+                    className="p-2 rounded-xl bg-[#FAF8FB] border border-[#E5DFF0] text-[#645B75] hover:text-rose-600 cursor-pointer"
+                    title="پاک کردن تاریخ"
+                    aria-label="پاک کردن تاریخ"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+              {showDatePicker && (
+                <JalaliDatePicker
+                  value={preferredDate || getTodayLocalIso()}
+                  onChange={(iso) => {
+                    setPreferredDate(iso);
+                    setShowDatePicker(false);
+                  }}
+                  gender={gender}
+                  compact={true}
+                  disablePast={true}
+                />
+              )}
               <select
                 value={preferredTimeSlot}
                 onChange={(e) => setPreferredTimeSlot(e.target.value)}
