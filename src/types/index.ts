@@ -146,5 +146,52 @@ export type ActiveView =
   | 'my-bookings'
   | 'barber-panel'
   | 'simulator'
+  | 'simulator-admin'
   | 'dossier';
 
+export interface HairstyleSampleImages {
+  front: string;
+  threeQuarter?: string;
+  side?: string;
+}
+
+export interface PublicHairstyleModel {
+  id: string;
+  name: string;
+  gender: 'women' | 'men';
+  description: string;
+  sampleImages: HairstyleSampleImages;
+  active: boolean;
+  tags: string[];
+}
+
+export interface AdminHairstyleModel extends PublicHairstyleModel {
+  prompt: string;
+  updatedAt: string;
+}
+
+export interface AIProviderInfo {
+  id: 'cloudflare-flux-2-klein-4b';
+  name: string;
+  modelSlug: string;
+  description: string;
+  supportsReferenceImage: boolean;
+  configured: boolean;
+  source: 'admin-panel' | 'env' | 'none';
+  maskedApiKey: string;
+  maskedAccountId: string;
+  lastTestedAt?: string;
+  lastTestOk?: boolean;
+  lastTestMessage?: string;
+}
+
+export interface AdminDashboardData {
+  activeProvider: 'cloudflare-flux-2-klein-4b';
+  providers: AIProviderInfo[];
+  models: AdminHairstyleModel[];
+  salonModelMap: Record<string, string[]>;
+  persistence: {
+    driver: 'upstash-kv' | 'persistent-disk' | 'ephemeral-memory';
+    isDurable: boolean;
+  };
+}

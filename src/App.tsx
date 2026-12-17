@@ -23,15 +23,16 @@ import { BusinessDossierView } from './components/dossier/BusinessDossierView';
 import { GenderScopedSalonsView } from './components/salons/GenderScopedSalonsView';
 import { BookingModal } from './components/booking/BookingModal';
 import { BeautySimulatorModal } from './components/simulator/BeautySimulatorModal';
+import { SimulatorAdminView } from './components/admin/SimulatorAdminView';
 import { Info, X } from 'lucide-react';
 
 const LOCAL_STORAGE_SALONS_KEY = 'zibano_salons_v1';
-const LOCAL_STORAGE_PORTFOLIO_MIGRATED_KEY = 'zibano_portfolio_v2_migrated';
+const LOCAL_STORAGE_PORTFOLIO_MIGRATED_KEY = 'zibano_portfolio_v3_migrated';
 const LOCAL_STORAGE_BOOKINGS_KEY = 'zibano_bookings_v1';
 const LOCAL_STORAGE_COMPARE_KEY = 'zibano_compare_v1';
 const LOCAL_STORAGE_ACCOUNT_KEY = 'zibano_account_v1';
 
-const GUEST_ALLOWED_VIEWS: ActiveView[] = ['home', 'dossier', 'role-select'];
+const GUEST_ALLOWED_VIEWS: ActiveView[] = ['home', 'dossier', 'role-select', 'simulator-admin'];
 const BARBER_ALLOWED_VIEWS: ActiveView[] = ['barber-panel', 'home', 'dossier'];
 
 export default function App() {
@@ -765,6 +766,13 @@ export default function App() {
                   : 'home'
               )
             }
+          />
+        )}
+
+        {activeView === 'simulator-admin' && !currentUser && (
+          <SimulatorAdminView
+            salons={salons}
+            onBackHome={() => handleNavigate('home')}
           />
         )}
       </div>

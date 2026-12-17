@@ -13,7 +13,8 @@ import {
   Menu,
   X,
   User,
-  LogOut
+  LogOut,
+  SlidersHorizontal
 } from 'lucide-react';
 
 interface NavbarProps {
@@ -147,6 +148,18 @@ export const Navbar: React.FC<NavbarProps> = ({
                 }`}
               >
                 ورود به دمو (مشتری / آرایشگر)
+              </button>
+
+              <button
+                onClick={() => onNavigate('simulator-admin')}
+                className={`px-3.5 py-2 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
+                  activeView === 'simulator-admin'
+                    ? 'text-[#472C70] font-bold bg-[#F3EEF9]'
+                    : 'hover:text-[#472C70] hover:bg-[#FAF8FB]'
+                }`}
+              >
+                <SlidersHorizontal className="w-4 h-4 text-[#C8A262]" />
+                <span>مدیریت شبیه‌ساز زیبایی</span>
               </button>
             </nav>
           )}
@@ -463,6 +476,16 @@ export const Navbar: React.FC<NavbarProps> = ({
               >
                 <User className="w-4 h-4" />
                 ورود به دمو (انتخاب نقش)
+              </button>
+              <button
+                onClick={() => {
+                  onNavigate('simulator-admin');
+                  setMobileMenuOpen(false);
+                }}
+                className="w-full text-right py-2.5 px-3 rounded-xl text-sm font-medium text-[#472C70] hover:bg-[#FAF8FB] flex items-center gap-2 cursor-pointer"
+              >
+                <SlidersHorizontal className="w-4 h-4 text-[#C8A262]" />
+                مدیریت شبیه‌ساز زیبایی
               </button>
             </>
           )}

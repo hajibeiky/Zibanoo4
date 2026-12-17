@@ -12,6 +12,20 @@ import menBarberFadeCut from './images/men_barber_fade_cut_1795779432376.jpg';
 import menStudioGroomingChair from './images/men_studio_grooming_chair_1795779432357.jpg';
 import menBeardTrimShaping from './images/men_beard_trim_shaping_1796193335716.jpg';
 import menHairColorStyle from './images/men_hair_color_style_1796193336353.jpg';
+import womenHairCurly from './images/women_hair_curly_1797520298956.jpg';
+import womenHairBobBangs from './images/women_hair_bob_bangs_1797520298297.jpg';
+import womenHairPixieShort from './images/women_hair_pixie_short_1797520299030.jpg';
+import menHairClassicSidepart from './images/men_hair_classic_sidepart_1797520301257.jpg';
+import menHairFrenchCrop from './images/men_hair_french_crop_1797520300021.jpg';
+import menHairSlickbackQuiff from './images/men_hair_slickback_quiff_1797520300856.jpg';
+import collageBob from './images/collage_w_bob.jpg';
+import collageLayeredLong from './images/collage_w_layered_long.jpg';
+import collageCurlyNatural from './images/collage_w_curly_natural.jpg';
+import collageStraightLong from './images/collage_w_straight_long.jpg';
+import collageCurlyLooseWaves from './images/collage_w_curly_loose_waves.jpg';
+import collageUpdoBun from './images/collage_w_updo_bun.jpg';
+import collageCurtainBangs from './images/collage_w_curtain_bangs.jpg';
+import collageCurlyLongVoluminous from './images/collage_w_curly_long_voluminous.jpg';
 
 export const SALON_IMAGES = {
   heroSalonLuxury,
@@ -27,7 +41,21 @@ export const SALON_IMAGES = {
   menBarberFadeCut,
   menStudioGroomingChair,
   menBeardTrimShaping,
-  menHairColorStyle
+  menHairColorStyle,
+  womenHairCurly,
+  womenHairBobBangs,
+  womenHairPixieShort,
+  menHairClassicSidepart,
+  menHairFrenchCrop,
+  menHairSlickbackQuiff,
+  collageBob,
+  collageLayeredLong,
+  collageCurlyNatural,
+  collageStraightLong,
+  collageCurlyLooseWaves,
+  collageUpdoBun,
+  collageCurtainBangs,
+  collageCurlyLongVoluminous
 } as const;
 
 const LEGACY_IMAGE_MAP: Record<string, string> = {
@@ -44,7 +72,21 @@ const LEGACY_IMAGE_MAP: Record<string, string> = {
   '/src/assets/images/men_barber_fade_cut_1795779432376.jpg': menBarberFadeCut,
   '/src/assets/images/men_studio_grooming_chair_1795779432357.jpg': menStudioGroomingChair,
   '/src/assets/images/men_beard_trim_shaping_1796193335716.jpg': menBeardTrimShaping,
-  '/src/assets/images/men_hair_color_style_1796193336353.jpg': menHairColorStyle
+  '/src/assets/images/men_hair_color_style_1796193336353.jpg': menHairColorStyle,
+  '/src/assets/images/women_hair_curly_1797520298956.jpg': womenHairCurly,
+  '/src/assets/images/women_hair_bob_bangs_1797520298297.jpg': womenHairBobBangs,
+  '/src/assets/images/women_hair_pixie_short_1797520299030.jpg': womenHairPixieShort,
+  '/src/assets/images/men_hair_classic_sidepart_1797520301257.jpg': menHairClassicSidepart,
+  '/src/assets/images/men_hair_french_crop_1797520300021.jpg': menHairFrenchCrop,
+  '/src/assets/images/men_hair_slickback_quiff_1797520300856.jpg': menHairSlickbackQuiff,
+  '/src/assets/images/collage_w_bob.jpg': collageBob,
+  '/src/assets/images/collage_w_layered_long.jpg': collageLayeredLong,
+  '/src/assets/images/collage_w_curly_natural.jpg': collageCurlyNatural,
+  '/src/assets/images/collage_w_straight_long.jpg': collageStraightLong,
+  '/src/assets/images/collage_w_curly_loose_waves.jpg': collageCurlyLooseWaves,
+  '/src/assets/images/collage_w_updo_bun.jpg': collageUpdoBun,
+  '/src/assets/images/collage_w_curtain_bangs.jpg': collageCurtainBangs,
+  '/src/assets/images/collage_w_curly_long_voluminous.jpg': collageCurlyLongVoluminous
 };
 
 /**
