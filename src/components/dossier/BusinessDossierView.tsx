@@ -28,7 +28,13 @@ import {
   LayoutGrid,
   Coins,
   GitCompare,
-  ArrowRight
+  ArrowRight,
+  TrendingUp,
+  Share2,
+  UserCheck,
+  Filter,
+  ShieldCheck,
+  ClipboardCheck
 } from 'lucide-react';
 import {
   DOSSIER_SECTIONS,
@@ -38,6 +44,7 @@ import {
   ROADMAP_ITEMS
 } from './dossierData';
 import { PHASE2_SECTIONS } from './phase2Data';
+import { PHASE3_SECTIONS } from './phase3/phase3Data';
 import { IdeaClassificationFlow } from './IdeaClassificationFlow';
 import { TimeCostComparisonChart } from './TimeCostComparisonChart';
 import { CustomerJourneyRoad } from './CustomerJourneyRoad';
@@ -47,6 +54,12 @@ import { IntermediaryAnalysisView } from './IntermediaryAnalysisView';
 import { BusinessModelCanvasView } from './BusinessModelCanvasView';
 import { RevenueArchitectureView } from './RevenueArchitectureView';
 import { CompetitorMatrixView } from './CompetitorMatrixView';
+import { Phase3EconomicView } from './phase3/Phase3EconomicView';
+import { Phase3DigitalPresenceView } from './phase3/Phase3DigitalPresenceView';
+import { Phase3PersonasView } from './phase3/Phase3PersonasView';
+import { Phase3AidaFunnelView } from './phase3/Phase3AidaFunnelView';
+import { Phase3TrustPrivacyView } from './phase3/Phase3TrustPrivacyView';
+import { Phase3MvpScenariosView } from './phase3/Phase3MvpScenariosView';
 
 type SectionId = AnyDossierSectionId;
 
@@ -62,12 +75,19 @@ const SECTION_ICONS: Record<SectionId, React.ComponentType<{ className?: string 
   intermediary: Network,
   bmc: LayoutGrid,
   revenue: Coins,
-  competitors: GitCompare
+  competitors: GitCompare,
+  'p3-economics': TrendingUp,
+  'p3-digital-map': Share2,
+  'p3-personas': UserCheck,
+  'p3-aida': Filter,
+  'p3-trust': ShieldCheck,
+  'p3-mvp': ClipboardCheck
 };
 
 const ALL_SECTIONS = [
   ...DOSSIER_SECTIONS.map((s) => ({ ...s, phaseLabel: 'فاز اول' as const })),
-  ...PHASE2_SECTIONS.map((s) => ({ ...s, phaseLabel: 'فاز دوم' as const }))
+  ...PHASE2_SECTIONS.map((s) => ({ ...s, phaseLabel: 'فاز دوم' as const })),
+  ...PHASE3_SECTIONS.map((s) => ({ ...s, phaseLabel: 'فاز سوم' as const }))
 ];
 
 const FRICTION_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -195,15 +215,15 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
               <span className="text-[#D8CCEC]/60" aria-hidden="true">·</span>
               <span className="text-[#F3EEF9] tabular-nums">
                 {viewMode === 'hub'
-                  ? 'نمای جامع ۱۲ بخش (فاز اول و دوم)'
-                  : `${currentMeta.phaseLabel} · بخش ${currentMeta.number} از ۱۲`}
+                  ? 'نمای جامع ۱۸ بخش (فاز اول، دوم و سوم)'
+                  : `${currentMeta.phaseLabel} · بخش ${currentMeta.number} از ۱۸`}
               </span>
             </div>
             <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white [text-wrap:balance]">
-              تحلیل مسئله، معماری ارزش، بوم کسب‌وکار و مدل درآمدی زیبانو
+              تحلیل مسئله، معماری ارزش، بوم کسب‌وکار، اقتصاد و MVP زیبانو
             </h1>
             <p className="text-xs sm:text-sm text-[#F3EEF9]/90 leading-relaxed">
-              این پرونده شامل ۷ محور تحلیلی فاز اول (مسئله، هشت پرسش، مرزبندی و سفر کاربر) و ۵ محور فاز دوم (ارزش و مازاد اقتصادی، واسطه‌گری، بوم ۹بخشی، جریان درآمدی و ماتریس رقبا) به صورت تعاملی است.
+              این پرونده شامل ۷ محور تحلیلی فاز اول، ۵ محور فاز دوم (ارزش، واسطه‌گری، بوم ۹بخشی، درآمد و رقبا) و ۶ محور فاز سوم (تحلیل اقتصادی، حضور دیجیتال، پرسوناها، قیف AIDA، اعتماد و سناریوهای MVP) به صورت تعاملی است.
             </p>
           </div>
 
@@ -215,7 +235,7 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
                 className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 text-white border border-white/20 font-semibold text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap"
               >
                 <ArrowRight className="w-4 h-4" />
-                <span>معرفی پرونده (۱۲ کارت)</span>
+                <span>معرفی پرونده (۱۸ کارت)</span>
               </button>
             )}
             <button
@@ -290,7 +310,7 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
                     <LayoutGrid className="w-3.5 h-3.5" />
                     <span>صفحه معرفی پرونده</span>
                   </span>
-                  <span className="tabular-nums text-[11px]">۱۲ کارت</span>
+                  <span className="tabular-nums text-[11px]">۱۸ کارت</span>
                 </button>
 
                 <div className="px-2.5 pt-1 pb-1 text-[11px] font-bold text-[#645B75] flex items-center justify-between">
@@ -334,7 +354,44 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
                   <span>فاز دوم (۸ تا ۱۲)</span>
                 </div>
 
-                {ALL_SECTIONS.slice(7).map((sec) => {
+                {ALL_SECTIONS.slice(7, 12).map((sec) => {
+                  const Icon = SECTION_ICONS[sec.id];
+                  const isActive = sec.id === activeSection;
+                  return (
+                    <button
+                      key={sec.id}
+                      type="button"
+                      onClick={() => handleSelectSection(sec.id)}
+                      className={`w-full text-right px-2.5 py-2 rounded-xl flex items-center gap-2 text-xs font-semibold transition-all cursor-pointer ${
+                        isActive
+                          ? 'bg-[#472C70] text-white shadow-sm'
+                          : 'text-[#4E4660] hover:bg-[#F3EEF9] hover:text-[#472C70]'
+                      }`}
+                    >
+                      <span
+                        className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 tabular-nums text-[10px] font-bold ${
+                          isActive
+                            ? 'bg-[#E7D8B9] text-[#241C33]'
+                            : 'bg-[#F7F1E5] text-[#9C7840]'
+                        }`}
+                      >
+                        {sec.number}
+                      </span>
+                      <span className="flex-1 truncate">{sec.shortTitle}</span>
+                      <Icon
+                        className={`w-3.5 h-3.5 shrink-0 ${
+                          isActive ? 'text-[#E7D8B9]' : 'text-[#8F85A3]'
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+
+                <div className="px-2.5 pt-3 pb-1 text-[11px] font-bold text-[#9C7840] border-t border-[#EAE4F2] mt-2 flex items-center justify-between">
+                  <span>فاز سوم (۱۳ تا ۱۸)</span>
+                </div>
+
+                {ALL_SECTIONS.slice(12).map((sec) => {
                   const Icon = SECTION_ICONS[sec.id];
                   const isActive = sec.id === activeSection;
                   return (
@@ -376,7 +433,7 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-5 border-b border-[#EAE4F2]">
                   <div className="space-y-1">
                     <div className="text-xs font-bold text-[#9C7840] tabular-nums">
-                      {currentMeta.phaseLabel} · بخش {currentMeta.number} از ۱۲
+                      {currentMeta.phaseLabel} · بخش {currentMeta.number} از ۱۸
                     </div>
                     <h2 className="text-lg sm:text-xl font-extrabold text-[#241C33]">
                       {currentMeta.number}. {currentMeta.title}
@@ -1086,6 +1143,24 @@ export const BusinessDossierView: React.FC<{ onGoToMVP: () => void }> = ({ onGoT
 
                 {/* SECTION 12 (PHASE 2): COMPETITOR MATRIX */}
                 {activeSection === 'competitors' && <CompetitorMatrixView />}
+
+                {/* SECTION 13 (PHASE 3): ECONOMIC ANALYSIS & REVENUE MODEL */}
+                {activeSection === 'p3-economics' && <Phase3EconomicView />}
+
+                {/* SECTION 14 (PHASE 3): DIGITAL PRESENCE MAP */}
+                {activeSection === 'p3-digital-map' && <Phase3DigitalPresenceView />}
+
+                {/* SECTION 15 (PHASE 3): PERSONAS */}
+                {activeSection === 'p3-personas' && <Phase3PersonasView />}
+
+                {/* SECTION 16 (PHASE 3): AIDA FUNNEL & CAC SIMULATOR */}
+                {activeSection === 'p3-aida' && <Phase3AidaFunnelView />}
+
+                {/* SECTION 17 (PHASE 3): TRUST, TRANSPARENCY & PRIVACY */}
+                {activeSection === 'p3-trust' && <Phase3TrustPrivacyView />}
+
+                {/* SECTION 18 (PHASE 3): MVP SCENARIOS & ACCEPTANCE CRITERIA */}
+                {activeSection === 'p3-mvp' && <Phase3MvpScenariosView />}
               </motion.div>
             </AnimatePresence>
 

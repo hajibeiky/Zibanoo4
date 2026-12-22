@@ -60,6 +60,7 @@ export const BarberPanelView: React.FC<BarberPanelViewProps> = ({
   const [lat, setLat] = useState(currentSalon?.latitude || 31.89);
   const [lng, setLng] = useState(currentSalon?.longitude || 54.36);
   const [saveSuccessMsg, setSaveSuccessMsg] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   // Sync editable form state whenever bound salon changes
   useEffect(() => {
@@ -115,6 +116,23 @@ export const BarberPanelView: React.FC<BarberPanelViewProps> = ({
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError(null);
+    if (!name.trim() || name.trim().length < 3) {
+      setFormError('نام سالن باید حداقل ۳ کاراکتر باشد.');
+      return;
+    }
+    if (!phone.trim() || phone.trim().replace(/\D/g, '').length < 8) {
+      setFormError('شماره تماس سالن معتبر نیست.');
+      return;
+    }
+    if (!district.trim() || !address.trim()) {
+      setFormError('لطفاً منطقه و نشانی کامل سالن را وارد کنید.');
+      return;
+    }
+    if (openingHour >= closingHour) {
+      setFormError('ساعت پایان کار باید پس از ساعت شروع کار باشد.');
+      return;
+    }
     const updated: Salon = {
       ...currentSalon,
       name: name.trim(),
@@ -132,7 +150,7 @@ export const BarberPanelView: React.FC<BarberPanelViewProps> = ({
       workingHours: `${openingHour} الی ${closingHour}`,
       workingDays,
       hasHomeService,
-      homeServiceFee: Number(homeServiceFee),
+      homeServiceFee: Math.max(0, Number(homeServiceFee) || 0),
       latitude: Number(lat),
       longitude: Number(lng)
     };
@@ -157,16 +175,29 @@ export const BarberPanelView: React.FC<BarberPanelViewProps> = ({
 
   const handleAddService = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newServiceName.trim() || !newServicePrice) return;
-
+    setFormError(null);
+    if (!newServiceName.trim() || newServiceName.trim().length < 2) {
+      setFormError('لطفاً نام خدمت را وارد کنید.');
+      return;
+    }
     const priceNum = Number(newServicePrice);
+    if (!Number.isFinite(priceNum) || priceNum <= 0) {
+      setFormError('مبلغ خدمت باید عددی مثبت باشد.');
+      return;
+    }
+    const durNum = Number(newServiceDuration);
+    if (!Number.isFinite(durNum) || durNum < 10 || durNum > 480) {
+      setFormError('مدت زمان خدمت باید بین ۱۰ تا ۴۸۰ دقیقه باشد.');
+      return;
+    }
+
     const newSrv: ServiceItem = {
       id: `srv-${Date.now()}`,
       name: newServiceName.trim(),
       category: newServiceCategory,
       price: priceNum,
       priceFormatted: `${priceNum.toLocaleString('fa-IR')} تومان`,
-      durationMinutes: Number(newServiceDuration) || 45,
+      durationMinutes: durNum,
       homeServiceAvailable: hasHomeService,
       description: newServiceDesc.trim() || undefined
     };
@@ -178,6 +209,8 @@ export const BarberPanelView: React.FC<BarberPanelViewProps> = ({
     setNewServiceName('');
     setNewServicePrice('');
     setNewServiceDesc('');
+    setSaveSuccessMsg(true);
+    setTimeout(() => setSaveSuccessMsg(false), 2500);
   };
 
   const handleDeleteService = (serviceId: string) => {
@@ -191,6 +224,11 @@ export const BarberPanelView: React.FC<BarberPanelViewProps> = ({
   const handlePortfolioImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setFormError('فرمت فایل انتخاب‌شده باید تصویر باشد.');
+      return;
+    }
+    setFormError(null);
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
@@ -202,7 +240,11 @@ export const BarberPanelView: React.FC<BarberPanelViewProps> = ({
 
   const handleAddPortfolio = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newPortTitle.trim()) return;
+    setFormError(null);
+    if (!newPortTitle.trim() || newPortTitle.trim().length < 2) {
+      setFormError('لطفاً عنوان نمونه‌کار را وارد کنید.');
+      return;
+    }
 
     const matchedPreset = getPortfolioImageForCategory(
       `${newPortCategory} ${newPortTitle}`,
@@ -226,6 +268,8 @@ export const BarberPanelView: React.FC<BarberPanelViewProps> = ({
     setNewPortTitle('');
     setNewPortDesc('');
     setNewPortImageDataUrl(null);
+    setSaveSuccessMsg(true);
+    setTimeout(() => setSaveSuccessMsg(false), 2500);
   };
 
   const handleDeletePortfolio = (portId: string) => {
@@ -313,10 +357,23 @@ export const BarberPanelView: React.FC<BarberPanelViewProps> = ({
           </div>
         </div>
 
+        {formError && (
+          <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-center justify-between gap-2">
+            <span>{formError}</span>
+            <button
+              type="button"
+              onClick={() => setFormError(null)}
+              className="text-rose-600 hover:underline text-[11px] cursor-pointer shrink-0"
+            >
+              بستن
+            </button>
+          </div>
+        )}
+
         {/* Tabs */}
         <div className="bg-white rounded-2xl border border-[#DCE5F2] p-1.5 flex items-center gap-1.5 shadow-xs overflow-x-auto text-xs">
           <button
-            onClick={() => setActiveTab('calendar')}
+            onClick={() => { setFormError(null); setActiveTab('calendar'); }}
             className={`py-2 px-4 rounded-xl font-bold transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
               activeTab === 'calendar'
                 ? 'bg-[#2E3573] text-white shadow-xs'

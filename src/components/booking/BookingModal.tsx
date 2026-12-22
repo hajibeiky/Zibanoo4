@@ -218,6 +218,14 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   };
 
   const handleFinalSubmit = () => {
+    if (!validateStep2()) {
+      setCurrentStep(2);
+      return;
+    }
+    if (!validateStep3()) {
+      setCurrentStep(3);
+      return;
+    }
     const trackingCode = `ZB-${Math.floor(10000 + Math.random() * 90000)}`;
     const homeExtra = serviceType === 'at_home' ? salon.homeServiceFee : 0;
     const finalPrice = currentService.price + homeExtra;
@@ -710,7 +718,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
             </div>
 
             <div className="p-3.5 rounded-xl bg-[#F7F1E5]/75 border border-[#E7D8B9] text-[11px] text-[#6D4E1D] leading-relaxed">
-              <strong>اطمینان از رضایت:</strong> هزینه پس از اتمام خدمت و رضایت کامل شما در محل دریافت می‌شود.
+              <strong>شفافیت پرداخت:</strong> در نسخه اولیه زیبانو پرداخت آنلاین درون سامانه فعال نیست و هزینه خدمات پس از انجام کار، مستقیماً در سالن یا محل تسویه می‌شود.
             </div>
           </div>
         )}

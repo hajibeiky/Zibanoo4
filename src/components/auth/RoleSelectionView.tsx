@@ -158,6 +158,19 @@ export const RoleSelectionView: React.FC<RoleSelectionViewProps> = ({
       }
     }
 
+    if (isRegister) {
+      const allKnown: UserAccount[] = [
+        ...loadStoredAccounts(),
+        ...DEMO_CUSTOMERS,
+        ...DEMO_BARBERS.map(d => d.account)
+      ];
+      const duplicate = allKnown.find(a => a.phone === trimmedPhone && a.role === role);
+      if (duplicate) {
+        setErrorMsg('حساب کاربری با این شماره موبایل و نقش قبلاً ثبت شده است. لطفاً گزینه «ورود» را انتخاب کنید.');
+        return;
+      }
+    }
+
     if (!fullName.trim() || fullName.trim().length < 3) {
       setErrorMsg('لطفاً نام و نام خانوادگی خود را کامل وارد کنید.');
       return;

@@ -13,12 +13,19 @@ import {
   LayoutGrid,
   Coins,
   GitCompare,
-  ArrowLeft
+  ArrowLeft,
+  TrendingUp,
+  Share2,
+  UserCheck,
+  Filter,
+  ShieldCheck,
+  ClipboardCheck
 } from 'lucide-react';
 import { DOSSIER_SECTIONS, DossierSectionMeta } from './dossierData';
 import { PHASE2_SECTIONS, Phase2SectionId } from './phase2Data';
+import { PHASE3_SECTIONS, Phase3SectionId } from './phase3/phase3Data';
 
-export type AnyDossierSectionId = DossierSectionMeta['id'] | Phase2SectionId;
+export type AnyDossierSectionId = DossierSectionMeta['id'] | Phase2SectionId | Phase3SectionId;
 
 interface DossierOverviewHubProps {
   onSelectSection: (id: AnyDossierSectionId) => void;
@@ -42,33 +49,44 @@ const PHASE2_ICONS: Record<Phase2SectionId, React.ComponentType<{ className?: st
   competitors: GitCompare
 };
 
+const PHASE3_ICONS: Record<Phase3SectionId, React.ComponentType<{ className?: string }>> = {
+  'p3-economics': TrendingUp,
+  'p3-digital-map': Share2,
+  'p3-personas': UserCheck,
+  'p3-aida': Filter,
+  'p3-trust': ShieldCheck,
+  'p3-mvp': ClipboardCheck
+};
+
 export const DossierOverviewHub: React.FC<DossierOverviewHubProps> = ({
   onSelectSection
 }) => {
-  const [phaseFilter, setPhaseFilter] = useState<'all' | 'phase1' | 'phase2'>('all');
+  const [phaseFilter, setPhaseFilter] = useState<'all' | 'phase1' | 'phase2' | 'phase3'>('all');
   const shouldReduceMotion = useReducedMotion();
 
   const showPhase1 = phaseFilter === 'all' || phaseFilter === 'phase1';
   const showPhase2 = phaseFilter === 'all' || phaseFilter === 'phase2';
+  const showPhase3 = phaseFilter === 'all' || phaseFilter === 'phase3';
 
   return (
     <div className="space-y-8">
       {/* Phase Filter Strip */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#EAE4F2]">
         <div className="text-xs sm:text-sm text-[#4E4660]">
-          برای مشاهده تعاملی هر مبحث، یکی از <strong className="text-[#241C33]">۷ کارت فاز اول</strong> یا <strong className="text-[#472C70]">۵ کارت فاز دوم</strong> را انتخاب کنید.
+          برای مشاهده تعاملی هر مبحث، یکی از <strong className="text-[#241C33]">۷ کارت فاز اول</strong>، <strong className="text-[#472C70]">۵ کارت فاز دوم</strong> یا <strong className="text-[#9C7840]">۶ کارت فاز سوم</strong> را انتخاب کنید.
         </div>
 
         <div
           role="tablist"
           aria-label="فیلتر فازهای پرونده"
-          className="inline-flex items-center p-1 rounded-xl bg-[#F3EEF9] border border-[#D8CCEC]"
+          className="inline-flex flex-wrap items-center p-1 rounded-xl bg-[#F3EEF9] border border-[#D8CCEC]"
         >
           {(
             [
-              { id: 'all', label: 'همه محورها (۱۲)' },
-              { id: 'phase1', label: 'فاز اول (۷)' },
-              { id: 'phase2', label: 'فاز دوم (۵)' }
+              { id: 'all', label: 'همه محورها (۱۸)' },
+              { id: 'phase3', label: 'فاز سوم (۶)' },
+              { id: 'phase2', label: 'فاز دوم (۵)' },
+              { id: 'phase1', label: 'فاز اول (۷)' }
             ] as const
           ).map((tab) => {
             const active = phaseFilter === tab.id;
@@ -91,6 +109,68 @@ export const DossierOverviewHub: React.FC<DossierOverviewHubProps> = ({
           })}
         </div>
       </div>
+
+      {/* PHASE 3 GROUP (6 CARDS) */}
+      {showPhase3 && (
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <div className="space-y-0.5">
+              <div className="text-xs font-bold text-[#9C7840]">
+                فاز سوم درس تجارت الکترونیکی · ۶ بخش تحلیلی و معیارهای پذیرش MVP
+              </div>
+              <h2 className="text-base sm:text-lg font-extrabold text-[#241C33]">
+                تحلیل اقتصادی، حضور دیجیتال، پرسوناها، قیف AIDA، اعتماد و سناریوهای MVP
+              </h2>
+            </div>
+            <span className="text-xs text-[#645B75] tabular-nums">بخش‌های ۱۳ تا ۱۸</span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {PHASE3_SECTIONS.map((sec, idx) => {
+              const Icon = PHASE3_ICONS[sec.id];
+              return (
+                <motion.button
+                  key={sec.id}
+                  type="button"
+                  onClick={() => onSelectSection(sec.id)}
+                  initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.22, delay: idx * 0.04 }}
+                  className="group text-right rounded-2xl border border-[#E7D8B9] bg-gradient-to-br from-white via-white to-[#F7F1E5]/65 p-5 hover:border-[#9C7840] hover:shadow-md transition-all flex flex-col justify-between gap-4 cursor-pointer"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#472C70] to-[#9C7840] text-[#FAF8FB] flex items-center justify-center shrink-0">
+                        <Icon className="w-5 h-5" />
+                      </span>
+                      <span className="text-[11px] font-bold text-[#9C7840] tabular-nums">
+                        فاز سوم · بخش {sec.number}
+                      </span>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <h3 className="text-sm sm:text-base font-extrabold text-[#241C33] group-hover:text-[#472C70] transition-colors">
+                        {sec.number}. {sec.title}
+                      </h3>
+                      <p className="text-xs text-[#4E4660] leading-relaxed">
+                        {sec.subtitle}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-[#E7D8B9]/70 flex items-center justify-between text-xs font-bold">
+                    <span className="text-[#6D4E1D] tabular-nums">{sec.keyStat}</span>
+                    <span className="inline-flex items-center gap-1 text-[#472C70] group-hover:-translate-x-0.5 transition-transform">
+                      <span>مشاهده تعاملی</span>
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+                </motion.button>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* PHASE 2 GROUP (5 CARDS) — Highlighted cleanly */}
       {showPhase2 && (

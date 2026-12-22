@@ -7,6 +7,12 @@ import {
   generateHairstyleSimulation,
 } from '../../services/simulatorApi';
 import {
+  getOrCreateSimulatorCustomerKey,
+  getSalonQuotaStatus,
+  recordSuccessfulSimulation,
+  SalonQuotaStatus,
+} from '../../utils/storageManager';
+import {
   X,
   Upload,
   Sparkles,
@@ -94,6 +100,10 @@ export const BeautySimulatorModal: React.FC<BeautySimulatorModalProps> = ({
   const [sliderPosition, setSliderPosition] = useState<number>(50);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [customerKey] = useState<string>(() => getOrCreateSimulatorCustomerKey());
+  const [quotaStatus, setQuotaStatus] = useState<SalonQuotaStatus>(() =>
+    getSalonQuotaStatus(salon?.id || salons[0]?.id || '', getOrCreateSimulatorCustomerKey())
+  );
 
   // Sync salon prop changes
   useEffect(() => {
@@ -101,6 +111,13 @@ export const BeautySimulatorModal: React.FC<BeautySimulatorModalProps> = ({
       setActiveSalonId(salon.id);
     }
   }, [salon?.id]);
+
+  // Keep remaining quota display synced with selected salon
+  useEffect(() => {
+    if (currentSalon?.id) {
+      setQuotaStatus(getSalonQuotaStatus(currentSalon.id, customerKey));
+    }
+  }, [isOpen, currentSalon?.id, customerKey]);
 
   // Fetch active hairstyle models linked to selected salon
   useEffect(() => {
@@ -177,6 +194,15 @@ export const BeautySimulatorModal: React.FC<BeautySimulatorModalProps> = ({
       return;
     }
 
+    const latestQuota = getSalonQuotaStatus(currentSalon.id, customerKey);
+    setQuotaStatus(latestQuota);
+    if (!latestQuota.isAllowed) {
+      setGenerationError(
+        latestQuota.reason || 'سهمیه ماهانه شبیه‌سازی شما در این سالن به پایان رسیده است.'
+      );
+      return;
+    }
+
     setIsGenerating(true);
     setGenerationError(null);
     setResultImageUrl(null);
@@ -192,6 +218,10 @@ export const BeautySimulatorModal: React.FC<BeautySimulatorModalProps> = ({
       if (!response.resultImageDataUrl) {
         throw new Error('تصویر خروجی معتبری از سرور دریافت نشد.');
       }
+
+      // Deduct quota ONLY after successful AI image generation
+      const updatedQuota = recordSuccessfulSimulation(currentSalon.id, customerKey);
+      setQuotaStatus(updatedQuota);
 
       setResultImageUrl(response.resultImageDataUrl);
       setResultModelName(response.modelName || selectedModel.name);
@@ -269,12 +299,33 @@ export const BeautySimulatorModal: React.FC<BeautySimulatorModalProps> = ({
               </select>
             </div>
 
-            <div className="text-[11px] text-[#645B75] tabular-nums">
-              {catalogLoading
-                ? 'در حال دریافت مدل‌های سالن...'
-                : `${models.length} مدل موی فعال قابل اجرا در این سالن`}
+            <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#645B75] tabular-nums">
+              <span>
+                {catalogLoading
+                  ? 'در حال دریافت مدل‌های سالن...'
+                  : `${models.length} مدل موی فعال قابل اجرا در این سالن`}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span
+                className={
+                  quotaStatus.isAllowed
+                    ? 'font-bold text-[#472C70]'
+                    : 'font-bold text-rose-700'
+                }
+              >
+                سهمیه ماهانه شما: {quotaStatus.remainingForCustomer} از {quotaStatus.maxPerCustomer}
+              </span>
             </div>
           </div>
+
+          {!quotaStatus.isAllowed && (
+            <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
+              <span>
+                {quotaStatus.reason} در صورت بروز خطای فنی در درخواست‌های قبلی هیچ سهمیه‌ای کسر نشده است.
+              </span>
+            </div>
+          )}
 
           {!aiReady && !catalogLoading && (
             <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2">
