@@ -6,14 +6,11 @@ import {
   MinusCircle,
   ChevronDown,
   ChevronUp,
-  AlertTriangle,
-  Info,
   ShieldAlert
 } from 'lucide-react';
 import {
   MATRIX_PURPOSE_TEXT,
   MATRIX_SCENARIOS,
-  MATRIX_VALIDATION_NOTE,
   MATRIX_STATUS_DEFINITIONS,
   CURRENT_VERSION_LIMITATIONS,
   MatrixScenarioStatus
@@ -248,12 +245,6 @@ export const Phase4MatrixView: React.FC = () => {
                               <strong className="text-[#241C33]">توضیح تکمیلی: </strong>
                               {row.extraNote}
                             </p>
-                            {row.codeCheckNote && (
-                              <div className="rounded-xl border border-[#E7D8B9] bg-[#F7F1E5] p-3 text-xs text-[#6D4E1D] leading-relaxed flex items-start gap-2">
-                                <AlertTriangle className="w-4 h-4 text-[#9C7840] shrink-0 mt-0.5" />
-                                <span>{row.codeCheckNote}</span>
-                              </div>
-                            )}
                           </td>
                         </tr>
                       )}
@@ -322,13 +313,8 @@ export const Phase4MatrixView: React.FC = () => {
                         transition={{ duration: 0.18 }}
                         className="overflow-hidden"
                       >
-                        <div className="px-4 pb-4 pt-3 border-t border-[#EAE4F2] bg-[#FAF8FB] space-y-2.5 text-xs text-[#4E4660] leading-relaxed">
+                        <div className="px-4 pb-4 pt-3 border-t border-[#EAE4F2] bg-[#FAF8FB] text-xs text-[#4E4660] leading-relaxed">
                           <p>{row.extraNote}</p>
-                          {row.codeCheckNote && (
-                            <div className="rounded-xl border border-[#E7D8B9] bg-[#F7F1E5] p-3 text-[#6D4E1D] leading-relaxed">
-                              {row.codeCheckNote}
-                            </div>
-                          )}
                         </div>
                       </motion.div>
                     )}
@@ -337,12 +323,6 @@ export const Phase4MatrixView: React.FC = () => {
               );
             })
           )}
-        </div>
-
-        {/* Exact PDF Validation Note */}
-        <div className="rounded-2xl border border-[#E7D8B9] bg-[#F7F1E5]/85 p-4 text-xs sm:text-sm text-[#6D4E1D] leading-relaxed flex items-start gap-2.5">
-          <Info className="w-4 h-4 text-[#9C7840] shrink-0 mt-0.5" />
-          <span>{MATRIX_VALIDATION_NOTE}</span>
         </div>
       </section>
 

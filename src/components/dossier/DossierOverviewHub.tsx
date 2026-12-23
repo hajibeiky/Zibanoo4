@@ -23,7 +23,8 @@ import {
   History,
   RefreshCcw,
   Table2,
-  Mountain
+  Mountain,
+  Workflow
 } from 'lucide-react';
 import { DOSSIER_SECTIONS, DossierSectionMeta } from './dossierData';
 import { PHASE2_SECTIONS, Phase2SectionId } from './phase2Data';
@@ -71,7 +72,8 @@ const PHASE4_ICONS: Record<Phase4SectionId, React.ComponentType<{ className?: st
   'p4-narrative': History,
   'p4-evolution': RefreshCcw,
   'p4-matrix': Table2,
-  'p4-roadmap': Mountain
+  'p4-roadmap': Mountain,
+  'p4-architecture': Workflow
 };
 
 export const DossierOverviewHub: React.FC<DossierOverviewHubProps> = ({
@@ -92,7 +94,7 @@ export const DossierOverviewHub: React.FC<DossierOverviewHubProps> = ({
       {/* Phase Filter Strip */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#EAE4F2]">
         <div className="text-xs sm:text-sm text-[#4E4660]">
-          برای مشاهده تعاملی هر مبحث، یکی از <strong className="text-[#241C33]">۷ کارت فاز اول</strong>، <strong className="text-[#472C70]">۵ کارت فاز دوم</strong>، <strong className="text-[#9C7840]">۶ کارت فاز سوم</strong> یا <strong className="text-[#2E3573]">۴ کارت فاز چهارم</strong> را انتخاب کنید.
+          برای مشاهده تعاملی هر مبحث، یکی از <strong className="text-[#241C33]">۷ کارت فاز اول</strong>، <strong className="text-[#472C70]">۵ کارت فاز دوم</strong>، <strong className="text-[#9C7840]">۶ کارت فاز سوم</strong> یا <strong className="text-[#2E3573]">۵ کارت فاز چهارم</strong> را انتخاب کنید.
         </div>
 
         <div
@@ -102,8 +104,8 @@ export const DossierOverviewHub: React.FC<DossierOverviewHubProps> = ({
         >
           {(
             [
-              { id: 'all', label: 'همه محورها (۲۲)' },
-              { id: 'phase4', label: 'فاز چهارم (۴)' },
+              { id: 'all', label: 'همه محورها (۲۳)' },
+              { id: 'phase4', label: 'فاز چهارم (۵)' },
               { id: 'phase3', label: 'فاز سوم (۶)' },
               { id: 'phase2', label: 'فاز دوم (۵)' },
               { id: 'phase1', label: 'فاز اول (۷)' }
@@ -130,7 +132,7 @@ export const DossierOverviewHub: React.FC<DossierOverviewHubProps> = ({
         </div>
       </div>
 
-      {/* PHASE 4 GROUP (4 CARDS) */}
+      {/* PHASE 4 GROUP (5 CARDS) */}
       {showPhase4 && (
         <section className="space-y-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -142,12 +144,13 @@ export const DossierOverviewHub: React.FC<DossierOverviewHubProps> = ({
                 فاز چهارم: ارزیابی مسیر توسعه و نقشه راه آینده کسب‌وکار زیبانو
               </h2>
             </div>
-            <span className="text-xs text-[#645B75] tabular-nums">بخش‌های ۱۹ تا ۲۲</span>
+            <span className="text-xs text-[#645B75] tabular-nums">بخش‌های ۱۹ تا ۲۳</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {PHASE4_SECTIONS.map((sec, idx) => {
               const Icon = PHASE4_ICONS[sec.id];
+              const isFeaturedArchitecture = sec.id === 'p4-architecture';
               return (
                 <motion.button
                   key={sec.id}
@@ -156,7 +159,11 @@ export const DossierOverviewHub: React.FC<DossierOverviewHubProps> = ({
                   initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.22, delay: idx * 0.04 }}
-                  className="group text-right rounded-2xl border border-[#D8CCEC] bg-gradient-to-br from-white via-[#FAF8FB] to-[#EAF1F9]/55 p-5 hover:border-[#472C70] hover:shadow-md transition-all flex flex-col justify-between gap-4 cursor-pointer"
+                  className={`group text-right rounded-2xl border p-5 hover:border-[#472C70] hover:shadow-md transition-all flex flex-col justify-between gap-4 cursor-pointer ${
+                    isFeaturedArchitecture
+                      ? 'md:col-span-2 border-[#C8A262]/60 bg-gradient-to-l from-[#F7F1E5]/70 via-white to-[#EAF1F9]/75'
+                      : 'border-[#D8CCEC] bg-gradient-to-br from-white via-[#FAF8FB] to-[#EAF1F9]/55'
+                  }`}
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">

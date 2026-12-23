@@ -2,7 +2,8 @@ export type Phase4SectionId =
   | 'p4-narrative'
   | 'p4-evolution'
   | 'p4-matrix'
-  | 'p4-roadmap';
+  | 'p4-roadmap'
+  | 'p4-architecture';
 
 export interface Phase4SectionMeta {
   id: Phase4SectionId;
@@ -38,7 +39,7 @@ export const PHASE4_SECTIONS: Phase4SectionMeta[] = [
     number: '۲۱',
     title: 'ماتریس نهایی وضعیت سناریوهای کسب‌وکار',
     shortTitle: 'ماتریس سناریوها',
-    subtitle: 'طبقه‌بندی دقیق ۱۲ سناریوی اصلی، تعریف وضعیت‌ها، یادداشت اعتبارسنجی و محدودیت‌های نسخه فعلی',
+    subtitle: 'طبقه‌بندی دقیق ۱۲ سناریوی اصلی، تعریف وضعیت‌ها و محدودیت‌های نسخه فعلی',
     keyStat: '۱۲ سناریو · ۲ کامل · ۱۰ آزمایشی',
     tag: 'ماتریس وضعیت'
   },
@@ -50,6 +51,15 @@ export const PHASE4_SECTIONS: Phase4SectionMeta[] = [
     subtitle: 'مسیر صعود کوهستانی به قله رشد پایدار، ۶ گلوگاه فنی، ۶ ریسک عملیاتی و ۹ شاخص پیشنهادی ارزیابی',
     keyStat: 'افق ۳ و ۶ ماهه · ۶ گلوگاه · ۶ ریسک',
     tag: 'چشم‌انداز آتی'
+  },
+  {
+    id: 'p4-architecture',
+    number: '۲۳',
+    title: 'نقشه معماری فنی و جریان کسب‌وکار زیبانو',
+    shortTitle: 'معماری و جریان',
+    subtitle: 'نمودارهای تعاملی معماری فنی مبتنی بر کد واقعی، جریان درخواست شبیه‌ساز، گردش کار و مدل درآمدی برای ارائه دانشگاهی',
+    keyStat: '۷ لایه فنی · ۸ گام کسب‌وکار',
+    tag: 'معماری و ارائه'
   }
 ];
 
@@ -373,7 +383,6 @@ export interface MatrixScenarioRow {
   name: string;
   status: MatrixScenarioStatus;
   extraNote: string;
-  codeCheckNote?: string;
 }
 
 export const MATRIX_PURPOSE_TEXT =
@@ -455,23 +464,16 @@ export const MATRIX_SCENARIOS: MatrixScenarioRow[] = [
     numericOrder: 11,
     name: 'تولید تصویر در شبیه‌ساز هوشمند مدل مو',
     status: 'پیاده‌سازی کامل',
-    extraNote: 'جریان کامل اتصال به مدل FLUX.2 Klein 4B روی Cloudflare Workers AI، همراه با مدیریت سهمیه در نسخه فعلی پیاده‌سازی شده است.',
-    codeCheckNote:
-      'گزارش بررسی فنی: کد مسیر سرور و رابط کاربری تولید تصویر پیاده‌سازی شده است؛ با این حال در محیط بررسی فعلی، متغیرهای CLOUDFLARE_ACCOUNT_ID و CLOUDFLARE_API_TOKEN تنظیم نشده‌اند و آزمون تولید تصویر زنده منوط به پیکربندی کلید معتبر در سمت سرور است. مطابق درخواست شما، وضعیت ثبت‌شده در فایل PDF بدون تغییر حفظ شده است.'
+    extraNote: 'جریان کامل اتصال به مدل FLUX.2 Klein 4B روی Cloudflare Workers AI، همراه با مدیریت سهمیه در نسخه فعلی پیاده‌سازی شده است.'
   },
   {
     number: '۱۲',
     numericOrder: 12,
     name: 'مدیریت اتصال و تنظیمات شبیه‌ساز',
     status: 'پیاده‌سازی کامل',
-    extraNote: 'پنل مدیریت شبیه‌ساز با احراز هویت سمت سرور و ذخیره امن تنظیمات اتصال پیاده‌سازی شده است.',
-    codeCheckNote:
-      'گزارش بررسی فنی: رابط و مسیرهای مدیریتی سمت سرور پیاده‌سازی شده‌اند؛ برای بررسی واقعی اتصال زنده به Cloudflare، واردکردن کلیدهای معتبر سمت سرور لازم است. مطابق درخواست شما، وضعیت ثبت‌شده در فایل PDF بدون تغییر حفظ شده است.'
+    extraNote: 'پنل مدیریت شبیه‌ساز با احراز هویت سمت سرور و ذخیره امن تنظیمات اتصال پیاده‌سازی شده است.'
   }
 ];
-
-export const MATRIX_VALIDATION_NOTE =
-  'یادداشت اعتبارسنجی: وضعیت‌های جدول باید پیش از انتشار با اجرای واقعی سناریوها در نسخه فعلی سایت تطبیق داده شوند. اگر تولید تصویر یا مدیریت اتصال شبیه‌ساز در آزمون عملی کامل و موفق نباشد، وضعیت آن‌ها باید اصلاح شود. همچنین وجود داده‌های نمایشی به معنای فعالیت عملیاتی با مشتریان و سالن‌های واقعی نیست.';
 
 export interface StatusDefinitionItem {
   status: MatrixScenarioStatus;
